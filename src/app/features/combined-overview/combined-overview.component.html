@@ -3,5 +3,8 @@
   <app-equity-cash-split [equityPct]="split.equityPct" [cashPct]="split.cashPct"
     [cash]="split.cash" [contributed]="split.contributed" />
   <app-stat-grid [stats]="stats" [large]="true" ariaLabel="Combined totals in a single line" />
-  <app-benchmark-chart />
+  <div class="bench-pair">
+    <app-benchmark-chart benchmark="VOO" />
+    <app-benchmark-chart benchmark="QQQ" />
+  </div>
 </section>

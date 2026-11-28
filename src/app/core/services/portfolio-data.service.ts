@@ -34,13 +34,18 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * the Both tab (public/benchmark-history.json, Sep 2026 start, SGD),
  * 1.0.12 split bar moved above the boxes on the Both tab, like the
  * Tiger/IBKR tabs, 1.0.13 S&P line drawn day by day from 1 Sep (FRED
- * daily closes; dots only at key points). The update check
+ * daily closes; dots only at key points), 1.0.14 S&P chart replaced by
+ * two frames side by side: Us vs VOO and Us vs QQQ (Nasdaq daily
+ * closes; S&P JSON backed up to docs/) — never pushed, superseded by
+ * 1.0.15: indexes only, no comparison, amounts in USD — also never
+ * pushed (approval declined twice), then simplified to plain daily
+ * closing prices, no money/seed at all, still 1.0.15. The update check
  * itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.13';
+export const APP_VERSION = '1.0.15';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

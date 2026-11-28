@@ -1,8 +1,8 @@
 @if (history(); as h) {
-  <section class="bench" aria-label="Portfolio value versus the S&P 500">
+  <section class="bench" [attr.aria-label]="benchHeading + ' chart'">
     <div class="bench-head">
-      <h3>Us vs the S&P 500</h3>
-      <span class="bench-sub">Same money, two destinations · since Sep 2026 · in SGD</span>
+      <h3>{{ benchHeading }}</h3>
+      <span class="bench-sub">Daily closing price · since Sep 2026 · in USD</span>
     </div>
 
     <svg class="chart" viewBox="0 0 640 300" role="img" [attr.aria-label]="ariaLabel">
@@ -31,7 +31,8 @@
       }
     </div>
 
-    <p class="note">{{ h.oursNote }}</p>
-    <p class="note">{{ h.sp500.note }} Seed USD {{ h.seed.usd.toLocaleString('en-SG') }} + SGD {{ h.seed.monthlySgd.toLocaleString('en-SG') }} a month. {{ h.fxNote }}</p>
+    @if (benchData; as b) {
+      <p class="note">{{ b.note }}</p>
+    }
   </section>
 }

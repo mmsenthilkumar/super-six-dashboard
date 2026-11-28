@@ -1,26 +1,28 @@
-import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 
 export interface BenchmarkPoint {
   date: string;
   label: string;
-  invested: number | null;
-  sp500: number | null;
-  ours: number | null;
+  voo: number | null;
+  qqq: number | null;
+}
+
+export interface BenchmarkSection {
+  note: string;
+  closes: Record<string, number>;
+  closeSources: string;
 }
 
 export interface BenchmarkHistory {
   currency: string;
-  fxUsdSgd: number;
-  fxNote: string;
-  seed: { usd: number; monthlySgd: number; note: string; sources: string };
-  sp500: { note: string; closes: Record<string, number>; closeSources: string };
-  oursNote: string;
+  voo: BenchmarkSection;
+  qqq: BenchmarkSection;
   points: BenchmarkPoint[];
 }
 
-type SeriesKey = 'ours' | 'sp500' | 'invested';
+type SeriesKey = 'voo' | 'qqq';
 
 interface SeriesDef {
   key: SeriesKey;
@@ -31,13 +33,13 @@ interface SeriesDef {
 }
 
 /**
- * "Us vs the S&P 500" — same money, two destinations, since Sep 2026, in SGD.
- * Drawn in code (inline SVG, no chart library), same as the milestone strip.
- * Data comes from public/benchmark-history.json, so a new month is a data
- * edit + push, not a code change. A point is null where the value is not
- * on record (our value before 18 Nov 2026) — the line simply starts later.
- * If the JSON fails to load the whole section hides; the rest of the page
- * is unaffected.
+ * One index frame: VOO or QQQ, daily closing price since Sep 2026, in USD.
+ * Just the index — no money, no seed, no comparison. The Both tab shows
+ * the two frames side by side. Drawn in code (inline SVG, no chart
+ * library), same as the milestone strip. Data comes from
+ * public/benchmark-history.json, so a new month is a data edit + push,
+ * not a code change. If the JSON fails to load the whole section hides;
+ * the rest of the page is unaffected.
  */
 @Component({
   selector: 'app-benchmark-chart',
@@ -49,13 +51,26 @@ export class BenchmarkChartComponent implements OnInit {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
 
+  /** Which ETF this frame compares against: 'VOO' or 'QQQ'. */
+  @Input() benchmark: 'VOO' | 'QQQ' = 'VOO';
+
   protected history = signal<BenchmarkHistory | null>(null);
 
-  private static readonly SERIES: SeriesDef[] = [
-    { key: 'ours', name: 'Our value', color: '#0f766e', width: 2.5, dashed: false },
-    { key: 'sp500', name: 'S&P 500, same money', color: '#64748b', width: 2, dashed: false },
-    { key: 'invested', name: 'Invested', color: '#a86e0a', width: 2, dashed: true },
-  ];
+  /** The benchmark line's key in each point ('voo' or 'qqq'). */
+  protected get benchKey(): 'voo' | 'qqq' {
+    return this.benchmark === 'VOO' ? 'voo' : 'qqq';
+  }
+
+  /** The benchmark's section of the JSON (note + closes). */
+  protected get benchData(): BenchmarkSection | null {
+    const h = this.history();
+    return h ? h[this.benchKey] : null;
+  }
+
+  /** Frame heading: full ETF name. */
+  protected get benchHeading(): string {
+    return this.benchmark === 'VOO' ? 'VOO — Vanguard S&P 500 ETF' : 'QQQ — Nasdaq 100';
+  }
 
   /** SVG geometry (viewBox 640 x 300). */
   protected readonly padL = 54;
@@ -74,7 +89,9 @@ export class BenchmarkChartComponent implements OnInit {
   }
 
   protected get series(): SeriesDef[] {
-    return BenchmarkChartComponent.SERIES;
+    return [
+      { key: this.benchKey, name: this.benchmark, color: '#0f766e', width: 2.5, dashed: false },
+    ];
   }
 
   private get points(): BenchmarkPoint[] {
@@ -100,19 +117,20 @@ export class BenchmarkChartComponent implements OnInit {
 
   private get allValues(): number[] {
     const v: number[] = [];
-    for (const p of this.points) for (const k of ['invested', 'sp500', 'ours'] as SeriesKey[]) {
-      if (p[k] != null) v.push(p[k] as number);
+    for (const p of this.points) {
+      const val = p[this.benchKey];
+      if (val != null) v.push(val);
     }
     return v;
   }
 
-  /** Y range, snapped to 10k steps so the grid stays round. */
+  /** Y range, snapped to $50 steps so the grid stays round. */
   protected get yMin(): number {
-    return Math.floor(Math.min(...this.allValues) / 10000) * 10000;
+    return Math.floor(Math.min(...this.allValues) / 50) * 50;
   }
 
   protected get yMax(): number {
-    return Math.ceil(Math.max(...this.allValues) / 10000) * 10000;
+    return Math.ceil(Math.max(...this.allValues) / 50) * 50;
   }
 
   protected y(value: number): number {
@@ -120,11 +138,11 @@ export class BenchmarkChartComponent implements OnInit {
     return this.padT + (1 - (value - this.yMin) / span) * this.plotH;
   }
 
-  /** Gridlines every 10k across the range. */
+  /** Gridlines every $50 across the range. */
   protected get gridlines(): { value: number; y: number; label: string }[] {
     const out = [];
-    for (let v = this.yMin; v <= this.yMax; v += 10000) {
-      out.push({ value: v, y: Math.round(this.y(v) * 10) / 10, label: `${Math.round(v / 1000)}k` });
+    for (let v = this.yMin; v <= this.yMax; v += 50) {
+      out.push({ value: v, y: Math.round(this.y(v) * 10) / 10, label: `$${v}` });
     }
     return out;
   }
@@ -145,9 +163,8 @@ export class BenchmarkChartComponent implements OnInit {
   }
 
   /**
-   * Dots for one line, only at key points (first, last, last of a month,
-   * or any point where our value is recorded). The S&P line is daily now,
-   * so a dot on every point would be clutter.
+   * Dots for the line, only at key points (first, last, last of a month).
+   * The line is daily, so a dot on every point would be clutter.
    */
   protected dotsFor(key: SeriesKey): { date: string; x: number; y: number }[] {
     const pts = this.points;
@@ -155,7 +172,6 @@ export class BenchmarkChartComponent implements OnInit {
       .filter((p, i) => {
         if (p[key] == null) return false;
         if (i === 0 || i === pts.length - 1) return true;
-        if (p['ours'] != null) return true;
         const next = pts[i + 1];
         return !!next && next.date.slice(0, 7) !== p.date.slice(0, 7);
       })
@@ -183,22 +199,17 @@ export class BenchmarkChartComponent implements OnInit {
       .map((p) => ({ date: p.date, x: Math.round(this.x(p.date) * 10) / 10, label: p.label }));
   }
 
-  /** Legend text: latest value per line. */
+  /** Legend text: latest closing price. */
   protected latestLabel(key: SeriesKey): string {
     const last = this.lastOf(key);
-    return last ? `SGD ${last.value.toLocaleString('en-SG')} · ${last.label}` : '—';
+    return last ? `$${last.value.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${last.label}` : '—';
   }
 
   /** Plain-language summary for screen readers. */
   protected get ariaLabel(): string {
-    const o = this.lastOf('ours');
-    const s = this.lastOf('sp500');
-    const i = this.lastOf('invested');
-    const parts = [
-      o ? `Our value SGD ${o.value.toLocaleString('en-SG')}` : null,
-      s ? `S&P 500 same money SGD ${s.value.toLocaleString('en-SG')}` : null,
-      i ? `invested SGD ${i.value.toLocaleString('en-SG')}` : null,
-    ].filter(Boolean);
-    return `Portfolio versus the S&P 500 since September 2026, in Singapore dollars. Latest: ${parts.join(', ')}.`;
+    const s = this.lastOf(this.benchKey);
+    return s
+      ? `${this.benchHeading} closing price since September 2026, in US dollars. Latest close $${s.value.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} on ${s.label}.`
+      : `${this.benchHeading} closing price since September 2026, in US dollars.`;
   }
 }

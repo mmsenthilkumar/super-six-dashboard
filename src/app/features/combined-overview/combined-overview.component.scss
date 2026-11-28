@@ -4,5 +4,6 @@
 .tag-both{background:var(--surface2);color:var(--ink);border:1px solid var(--ink)}
 .combined-sub{color:var(--muted);font-weight:700;font-size:.78rem}
 app-equity-cash-split{display:block;margin-top:12px}
+app-benchmark-chart{display:block}
 @media (max-width:760px){app-equity-cash-split{margin-top:10px}}
 @media (max-width:760px){.combined-block{padding:9px 11px 10px}.combined-sub{font-size:.68rem}}

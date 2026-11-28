@@ -1,6 +1,7 @@
 import { Component, Input, inject } from '@angular/core';
 import { StatGridComponent, type StatItem } from '../../shared/components/stat-grid/stat-grid.component';
 import { EquityCashSplitComponent } from '../../shared/components/equity-cash-split/equity-cash-split.component';
+import { BenchmarkChartComponent } from '../benchmark-chart/benchmark-chart.component';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { PortfolioFormatPipe } from '../../shared/pipes/portfolio-format.pipe';
 import type { PortfolioData } from '../../core/models/portfolio.models';
@@ -9,7 +10,7 @@ import type { PortfolioData } from '../../core/models/portfolio.models';
 @Component({
   selector: 'app-combined-overview',
   standalone: true,
-  imports: [StatGridComponent, EquityCashSplitComponent],
+  imports: [StatGridComponent, EquityCashSplitComponent, BenchmarkChartComponent],
   templateUrl: './combined-overview.component.html',
   styleUrl: './combined-overview.component.scss',
 })

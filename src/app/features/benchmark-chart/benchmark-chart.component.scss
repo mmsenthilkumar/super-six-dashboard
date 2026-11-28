@@ -1,0 +1,22 @@
+:host{display:block}
+.bench{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.bench-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.bench-head h3{margin:0;font-size:.92rem;font-weight:800;color:var(--ink)}
+.bench-sub{color:var(--muted);font-weight:700;font-size:.74rem}
+.chart{display:block;width:100%;height:auto}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ylab{fill:var(--muted);font-size:11px;font-weight:700}
+.chart .xlab{fill:var(--muted);font-size:11px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.leg{font-size:.74rem;font-weight:700;color:var(--muted)}
+.leg b{color:var(--ink);font-weight:800}
+.leg .sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.note{margin:8px 0 0;color:var(--muted);font-size:.7rem;line-height:1.5;font-weight:600}
+.note + .note{margin-top:4px}
+@media (max-width:760px){
+  .bench{margin-top:10px;padding-top:10px}
+  .bench-head h3{font-size:.85rem}
+  .bench-sub{font-size:.68rem}
+  .leg{font-size:.7rem}
+  .note{font-size:.66rem}
+}

@@ -33,13 +33,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * equity/cash split on the Both tab, 1.0.11 S&P 500 comparison chart on
  * the Both tab (public/benchmark-history.json, Sep 2026 start, SGD),
  * 1.0.12 split bar moved above the boxes on the Both tab, like the
- * Tiger/IBKR tabs. The update check
+ * Tiger/IBKR tabs, 1.0.13 S&P line drawn day by day from 1 Sep (FRED
+ * daily closes; dots only at key points). The update check
  * itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.12';
+export const APP_VERSION = '1.0.13';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

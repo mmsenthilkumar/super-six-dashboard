@@ -9,20 +9,72 @@
     "sources": "Senthil, 28 Nov 2026; sheet totals verified 19-27 Nov 2026."
   },
   "sp500": {
-    "note": "S&P 500 same-money leg: the seed + monthly contributions as if invested in the S&P 500 instead. Price return only, no dividends; FX held constant at 1.30.",
+    "note": "S&P 500 price return only (no dividends). Same money as the portfolio: seed USD 100,000 + SGD 6,000/month from Sep 2026, converted at 1.30. Daily closes: FRED series SP500 for 1 Sep-25 Nov 2026; 27 Nov close 7,297.49 verified from AP/Reuters/Yahoo Finance market-close reports (FRED had not published it yet). 26 Nov was Thanksgiving, no trading.",
     "closes": {
       "2026-09-01": 7631.47,
+      "2026-09-02": 7666.6,
+      "2026-09-03": 7747.71,
+      "2026-09-04": 7718.6,
+      "2026-09-08": 7673.52,
+      "2026-09-09": 7636.36,
+      "2026-09-10": 7591.7,
+      "2026-09-11": 7656.98,
+      "2026-09-14": 7619.98,
+      "2026-09-15": 7585.73,
+      "2026-09-16": 7551.81,
+      "2026-09-17": 7637.76,
+      "2026-09-18": 7650.5,
+      "2026-09-21": 7764.7,
+      "2026-09-22": 7764.64,
+      "2026-09-23": 7706.03,
+      "2026-09-24": 7704.13,
+      "2026-09-25": 7743.41,
+      "2026-09-28": 7683.69,
+      "2026-09-29": 7670.84,
       "2026-09-30": 7651.54,
       "2026-10-01": 7666.45,
+      "2026-10-02": 7722.72,
+      "2026-10-05": 7773.95,
+      "2026-10-06": 7818.93,
+      "2026-10-07": 7801.77,
+      "2026-10-08": 7765.36,
+      "2026-10-09": 7811.54,
+      "2026-10-12": 7807.24,
+      "2026-10-13": 7805.45,
+      "2026-10-14": 7718.94,
+      "2026-10-15": 7744.06,
+      "2026-10-16": 7659.44,
+      "2026-10-19": 7690.73,
+      "2026-10-20": 7712.57,
+      "2026-10-21": 7757.17,
+      "2026-10-22": 7663.43,
+      "2026-10-23": 7623.68,
+      "2026-10-26": 7676.77,
+      "2026-10-27": 7722.6,
+      "2026-10-28": 7743.98,
+      "2026-10-29": 7720.39,
       "2026-10-30": 7580.07,
       "2026-11-02": 7541.4,
+      "2026-11-03": 7568.92,
+      "2026-11-04": 7688.62,
+      "2026-11-05": 7353.73,
+      "2026-11-06": 7376.86,
+      "2026-11-09": 7549.94,
+      "2026-11-10": 7520.93,
+      "2026-11-11": 7619.38,
+      "2026-11-12": 7592.4,
+      "2026-11-13": 7561.67,
+      "2026-11-16": 7416.59,
+      "2026-11-17": 7340.53,
       "2026-11-18": 7323.63,
       "2026-11-19": 7175.83,
       "2026-11-20": 6910.39,
+      "2026-11-23": 7237.17,
+      "2026-11-24": 7201.09,
       "2026-11-25": 7182.78,
       "2026-11-27": 7297.49
     },
-    "closeSources": "Multiple market-close reports per date (Morningstar/Dow Jones, Business Times, AP, Reuters, Yahoo Finance), verified 28 Nov 2026."
+    "closeSources": "FRED (fred.stlouisfed.org/graph/fredgraph.csv?id=SP500) for 1 Sep-25 Nov 2026; 27 Nov close from AP/Reuters/Yahoo Finance market-close reports, verified 28 Nov 2026."
   },
   "oursNote": "Our value is the dashboard's combined total with profit (Tiger + IBKR), converted at 1.30. It includes gains from before Sep 2026 - investing started Mar 2023, so the seed is the money counted in at the challenge start, not the portfolio's value then. Sep/Oct values are not on record; the line starts at the first recorded value (18 Nov).",
   "points": [
@@ -34,6 +86,139 @@
       "ours": null
     },
     {
+      "date": "2026-09-02",
+      "label": "2 Sep",
+      "invested": 136000,
+      "sp500": 136626,
+      "ours": null
+    },
+    {
+      "date": "2026-09-03",
+      "label": "3 Sep",
+      "invested": 136000,
+      "sp500": 138072,
+      "ours": null
+    },
+    {
+      "date": "2026-09-04",
+      "label": "4 Sep",
+      "invested": 136000,
+      "sp500": 137553,
+      "ours": null
+    },
+    {
+      "date": "2026-09-08",
+      "label": "8 Sep",
+      "invested": 136000,
+      "sp500": 136749,
+      "ours": null
+    },
+    {
+      "date": "2026-09-09",
+      "label": "9 Sep",
+      "invested": 136000,
+      "sp500": 136087,
+      "ours": null
+    },
+    {
+      "date": "2026-09-10",
+      "label": "10 Sep",
+      "invested": 136000,
+      "sp500": 135291,
+      "ours": null
+    },
+    {
+      "date": "2026-09-11",
+      "label": "11 Sep",
+      "invested": 136000,
+      "sp500": 136455,
+      "ours": null
+    },
+    {
+      "date": "2026-09-14",
+      "label": "14 Sep",
+      "invested": 136000,
+      "sp500": 135795,
+      "ours": null
+    },
+    {
+      "date": "2026-09-15",
+      "label": "15 Sep",
+      "invested": 136000,
+      "sp500": 135185,
+      "ours": null
+    },
+    {
+      "date": "2026-09-16",
+      "label": "16 Sep",
+      "invested": 136000,
+      "sp500": 134580,
+      "ours": null
+    },
+    {
+      "date": "2026-09-17",
+      "label": "17 Sep",
+      "invested": 136000,
+      "sp500": 136112,
+      "ours": null
+    },
+    {
+      "date": "2026-09-18",
+      "label": "18 Sep",
+      "invested": 136000,
+      "sp500": 136339,
+      "ours": null
+    },
+    {
+      "date": "2026-09-21",
+      "label": "21 Sep",
+      "invested": 136000,
+      "sp500": 138374,
+      "ours": null
+    },
+    {
+      "date": "2026-09-22",
+      "label": "22 Sep",
+      "invested": 136000,
+      "sp500": 138373,
+      "ours": null
+    },
+    {
+      "date": "2026-09-23",
+      "label": "23 Sep",
+      "invested": 136000,
+      "sp500": 137329,
+      "ours": null
+    },
+    {
+      "date": "2026-09-24",
+      "label": "24 Sep",
+      "invested": 136000,
+      "sp500": 137295,
+      "ours": null
+    },
+    {
+      "date": "2026-09-25",
+      "label": "25 Sep",
+      "invested": 136000,
+      "sp500": 137995,
+      "ours": null
+    },
+    {
+      "date": "2026-09-28",
+      "label": "28 Sep",
+      "invested": 136000,
+      "sp500": 136931,
+      "ours": null
+    },
+    {
+      "date": "2026-09-29",
+      "label": "29 Sep",
+      "invested": 136000,
+      "sp500": 136702,
+      "ours": null
+    },
+    {
       "date": "2026-09-30",
       "label": "30 Sep",
       "invested": 136000,
@@ -41,10 +226,241 @@
       "ours": null
     },
     {
+      "date": "2026-10-01",
+      "label": "1 Oct",
+      "invested": 142000,
+      "sp500": 142623,
+      "ours": null
+    },
+    {
+      "date": "2026-10-02",
+      "label": "2 Oct",
+      "invested": 142000,
+      "sp500": 143670,
+      "ours": null
+    },
+    {
+      "date": "2026-10-05",
+      "label": "5 Oct",
+      "invested": 142000,
+      "sp500": 144623,
+      "ours": null
+    },
+    {
+      "date": "2026-10-06",
+      "label": "6 Oct",
+      "invested": 142000,
+      "sp500": 145460,
+      "ours": null
+    },
+    {
+      "date": "2026-10-07",
+      "label": "7 Oct",
+      "invested": 142000,
+      "sp500": 145141,
+      "ours": null
+    },
+    {
+      "date": "2026-10-08",
+      "label": "8 Oct",
+      "invested": 142000,
+      "sp500": 144463,
+      "ours": null
+    },
+    {
+      "date": "2026-10-09",
+      "label": "9 Oct",
+      "invested": 142000,
+      "sp500": 145323,
+      "ours": null
+    },
+    {
+      "date": "2026-10-12",
+      "label": "12 Oct",
+      "invested": 142000,
+      "sp500": 145243,
+      "ours": null
+    },
+    {
+      "date": "2026-10-13",
+      "label": "13 Oct",
+      "invested": 142000,
+      "sp500": 145209,
+      "ours": null
+    },
+    {
+      "date": "2026-10-14",
+      "label": "14 Oct",
+      "invested": 142000,
+      "sp500": 143600,
+      "ours": null
+    },
+    {
+      "date": "2026-10-15",
+      "label": "15 Oct",
+      "invested": 142000,
+      "sp500": 144067,
+      "ours": null
+    },
+    {
+      "date": "2026-10-16",
+      "label": "16 Oct",
+      "invested": 142000,
+      "sp500": 142493,
+      "ours": null
+    },
+    {
+      "date": "2026-10-19",
+      "label": "19 Oct",
+      "invested": 142000,
+      "sp500": 143075,
+      "ours": null
+    },
+    {
+      "date": "2026-10-20",
+      "label": "20 Oct",
+      "invested": 142000,
+      "sp500": 143481,
+      "ours": null
+    },
+    {
+      "date": "2026-10-21",
+      "label": "21 Oct",
+      "invested": 142000,
+      "sp500": 144311,
+      "ours": null
+    },
+    {
+      "date": "2026-10-22",
+      "label": "22 Oct",
+      "invested": 142000,
+      "sp500": 142567,
+      "ours": null
+    },
+    {
+      "date": "2026-10-23",
+      "label": "23 Oct",
+      "invested": 142000,
+      "sp500": 141828,
+      "ours": null
+    },
+    {
+      "date": "2026-10-26",
+      "label": "26 Oct",
+      "invested": 142000,
+      "sp500": 142815,
+      "ours": null
+    },
+    {
+      "date": "2026-10-27",
+      "label": "27 Oct",
+      "invested": 142000,
+      "sp500": 143668,
+      "ours": null
+    },
+    {
+      "date": "2026-10-28",
+      "label": "28 Oct",
+      "invested": 142000,
+      "sp500": 144066,
+      "ours": null
+    },
+    {
+      "date": "2026-10-29",
+      "label": "29 Oct",
+      "invested": 142000,
+      "sp500": 143627,
+      "ours": null
+    },
+    {
       "date": "2026-10-30",
       "label": "30 Oct",
       "invested": 142000,
       "sp500": 141016,
+      "ours": null
+    },
+    {
+      "date": "2026-11-02",
+      "label": "2 Nov",
+      "invested": 148000,
+      "sp500": 146297,
+      "ours": null
+    },
+    {
+      "date": "2026-11-03",
+      "label": "3 Nov",
+      "invested": 148000,
+      "sp500": 146831,
+      "ours": null
+    },
+    {
+      "date": "2026-11-04",
+      "label": "4 Nov",
+      "invested": 148000,
+      "sp500": 149153,
+      "ours": null
+    },
+    {
+      "date": "2026-11-05",
+      "label": "5 Nov",
+      "invested": 148000,
+      "sp500": 142656,
+      "ours": null
+    },
+    {
+      "date": "2026-11-06",
+      "label": "6 Nov",
+      "invested": 148000,
+      "sp500": 143105,
+      "ours": null
+    },
+    {
+      "date": "2026-11-09",
+      "label": "9 Nov",
+      "invested": 148000,
+      "sp500": 146463,
+      "ours": null
+    },
+    {
+      "date": "2026-11-10",
+      "label": "10 Nov",
+      "invested": 148000,
+      "sp500": 145900,
+      "ours": null
+    },
+    {
+      "date": "2026-11-11",
+      "label": "11 Nov",
+      "invested": 148000,
+      "sp500": 147810,
+      "ours": null
+    },
+    {
+      "date": "2026-11-12",
+      "label": "12 Nov",
+      "invested": 148000,
+      "sp500": 147286,
+      "ours": null
+    },
+    {
+      "date": "2026-11-13",
+      "label": "13 Nov",
+      "invested": 148000,
+      "sp500": 146690,
+      "ours": null
+    },
+    {
+      "date": "2026-11-16",
+      "label": "16 Nov",
+      "invested": 148000,
+      "sp500": 143876,
+      "ours": null
+    },
+    {
+      "date": "2026-11-17",
+      "label": "17 Nov",
+      "invested": 148000,
+      "sp500": 142400,
       "ours": null
     },
     {
@@ -66,6 +482,20 @@
       "label": "20 Nov",
       "invested": 148000,
       "sp500": 134056,
+      "ours": null
+    },
+    {
+      "date": "2026-11-23",
+      "label": "23 Nov",
+      "invested": 148000,
+      "sp500": 140395,
+      "ours": null
+    },
+    {
+      "date": "2026-11-24",
+      "label": "24 Nov",
+      "invested": 148000,
+      "sp500": 139695,
       "ours": null
     },
     {

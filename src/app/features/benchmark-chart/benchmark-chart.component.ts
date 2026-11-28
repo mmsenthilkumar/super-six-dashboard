@@ -144,10 +144,21 @@ export class BenchmarkChartComponent implements OnInit {
     return d;
   }
 
-  /** Dots for one line (non-null points only). */
+  /**
+   * Dots for one line, only at key points (first, last, last of a month,
+   * or any point where our value is recorded). The S&P line is daily now,
+   * so a dot on every point would be clutter.
+   */
   protected dotsFor(key: SeriesKey): { date: string; x: number; y: number }[] {
-    return this.points
-      .filter((p) => p[key] != null)
+    const pts = this.points;
+    return pts
+      .filter((p, i) => {
+        if (p[key] == null) return false;
+        if (i === 0 || i === pts.length - 1) return true;
+        if (p['ours'] != null) return true;
+        const next = pts[i + 1];
+        return !!next && next.date.slice(0, 7) !== p.date.slice(0, 7);
+      })
       .map((p) => ({ date: p.date, x: Math.round(this.x(p.date) * 10) / 10, y: Math.round(this.y(p[key] as number) * 10) / 10 }));
   }
 

@@ -29,13 +29,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * snapshot dropped, empty page on refresh failure, 1.0.7 redeployed
  * Apps Script URL + weight normalisation (see below), 1.0.8 branded
  * intro/loading page (logo, S6D, animated ring + dots), 1.0.9 phone
- * cards neutral (gain/loss tint removed). The update check
+ * cards neutral (gain/loss tint removed), 1.0.10 combined
+ * equity/cash split on the Both tab. The update check
  * itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.9';
+export const APP_VERSION = '1.0.10';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

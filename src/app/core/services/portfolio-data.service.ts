@@ -39,13 +39,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * closes; S&P JSON backed up to docs/) — never pushed, superseded by
  * 1.0.15: indexes only, no comparison, amounts in USD — also never
  * pushed (approval declined twice), then simplified to plain daily
- * closing prices, no money/seed at all, still 1.0.15. The update check
- * itself still compares the main-*.js
+ * closing prices, no money/seed at all, still 1.0.15. 1.0.16 IBKR
+ * holdings grouped by ticker, with expandable transaction lots.
+ * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.15';
+export const APP_VERSION = '1.0.16';
 
 export type DataSource = 'loading' | 'live' | 'error';
 
@@ -74,6 +75,32 @@ function monthCurrent(asOf: string): number {
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+/**
+ * Combine several sheet rows for the same ticker into one row (IBKR only):
+ * the sheet now lists one row per purchase, so a ticker bought twice
+ * appears twice. The combined row sums shares / invested / unrealised /
+ * realised / weight and keeps the individual lots in `transactions` for
+ * the expandable detail. Price is the same on every lot, so the first
+ * row's price stands. Single-lot tickers pass through with one entry.
+ */
+function groupRowsByTicker(rows: HoldingRow[]): HoldingRow[] {
+  const byTicker = new Map<string, HoldingRow>();
+  for (const r of rows) {
+    const g = byTicker.get(r.ticker);
+    if (!g) {
+      byTicker.set(r.ticker, { ...r, transactions: [{ ...r }] });
+    } else {
+      g.shares += r.shares;
+      g.invested = round2(g.invested + r.invested);
+      g.unrealised = round2(g.unrealised + r.unrealised);
+      g.realised = round2(g.realised + r.realised);
+      g.weight += r.weight;
+      (g.transactions ?? []).push({ ...r });
+    }
+  }
+  return [...byTicker.values()];
 }
 
 /**
@@ -135,7 +162,9 @@ function buildSnapshot(
 
 function snapshotFromResponse(res: PortfolioResponse): PortfolioData {
   const tigerRows = res.tiger.rows;
-  const ibkrRows = res.ibkr.rows;
+  // IBKR lists one row per purchase — group lots of the same ticker into
+  // a single row (totals summed, lots kept in `transactions`).
+  const ibkrRows = groupRowsByTicker(res.ibkr.rows);
   const tigerOpen = tigerRows.filter((r) => r.shares > 0);
   const ibkrOpen = ibkrRows.filter((r) => r.shares > 0);
   const tiger = buildSnapshot(

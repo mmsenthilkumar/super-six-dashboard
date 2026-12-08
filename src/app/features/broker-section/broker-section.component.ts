@@ -25,7 +25,21 @@ export class BrokerSectionComponent {
   protected showHoldings = true;
   protected chips: string[] = [];
   protected sort: SortKey = 'ticker';
+  /** Tickers whose transaction lots are expanded (IBKR rows with >1 lot). */
+  protected expandedTx = new Set<string>();
   private fmt = new PortfolioFormatPipe();
+
+  protected toggleTx(ticker: string): void {
+    if (this.expandedTx.has(ticker)) this.expandedTx.delete(ticker);
+    else this.expandedTx.add(ticker);
+  }
+  protected isTxOpen(ticker: string): boolean {
+    return this.expandedTx.has(ticker);
+  }
+  /** The individual lots of a grouped row — empty for single-lot rows. */
+  protected txLots(row: HoldingRow): HoldingRow[] {
+    return row.transactions && row.transactions.length > 1 ? row.transactions : [];
+  }
 
   protected get visibleRows(): HoldingRow[] {
     // No closed-row filter here: closed positions are removed from the list

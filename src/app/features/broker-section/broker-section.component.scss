@@ -32,6 +32,13 @@ tbody tr:nth-child(even){background:#f7f9fc}
 tbody td.pos,tbody td.neg{font-weight:800}
 tbody tr:last-child td{border-bottom:none}
 .tk{font-weight:800;font-size:.86rem}
+.tk-row{display:inline-flex;align-items:center;gap:6px}
+.tx-toggle{flex:none;width:18px;height:18px;line-height:1;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--surface2);color:var(--ink);font:inherit;font-weight:800;font-size:.78rem;cursor:pointer}
+.tx-toggle:hover{background:#dfe8f2}
+tbody tr.tx-detail{background:var(--surface2)}
+tbody tr.tx-detail td{white-space:normal;text-align:left;font-weight:600;font-size:.72rem;color:var(--muted);padding:6px 10px 8px 34px;border-bottom:1px solid var(--line)}
+.tx-line{display:block;padding:1px 0}
+.tx-date{font-weight:800;color:var(--ink);margin-right:4px}
 .tk-sub{display:none}
 .m-cell{display:none}
 .zero td{opacity:.55}
@@ -58,4 +65,7 @@ tbody tr:last-child td{border-bottom:none}
   .tk-sub { display: block; font-size: .6rem; font-weight: 600; color: var(--muted); line-height: 1.25; }
   .zero .tk-sub { display: none; }
   tbody td.m-cell { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: none; padding: 0; text-align: right; min-width: 0; }
+  /* Expanded transaction detail: a plain block under the card, not a card itself. */
+  tbody tr.tx-detail { display: block; border: 1px solid var(--line); border-radius: 7px; margin-bottom: 3px; padding: 4px 8px; background: var(--surface2); min-height: 0; }
+  tbody tr.tx-detail td:first-child { display: block; padding: 2px 0 2px 24px; white-space: normal; }
 }

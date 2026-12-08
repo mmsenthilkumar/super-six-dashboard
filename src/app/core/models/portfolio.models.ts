@@ -10,6 +10,10 @@ export interface HoldingRow {
   unrealised: number;
   realised: number;
   weight: number;
+  /** Transaction date (IBKR Transaction Date column, col H) — present only when the deployed Apps Script sends it. */
+  date?: string;
+  /** Individual purchase lots, when several sheet rows share this ticker (IBKR only). The row itself carries the summed totals. */
+  transactions?: HoldingRow[];
 }
 
 export interface BrokerTotals {

@@ -29,8 +29,15 @@
             @for (row of visibleRows; track row.ticker) {
               <tr [class]="rowClass(row)">
                 <td>
-                  <span class="tk">{{ row.ticker }}</span>@if (row.shares === 0) { <span class="closed-badge">Closed</span> }
-                  <span class="tk-sub">{{ row.price | portfolioFormat:'price' }} · {{ row.shares }} shares</span>
+                  <span class="tk-row">
+                    @if (txLots(row).length) {
+                      <button type="button" class="tx-toggle" [attr.aria-expanded]="isTxOpen(row.ticker)"
+                        [attr.aria-label]="(isTxOpen(row.ticker) ? 'Hide' : 'Show') + ' transactions for ' + row.ticker"
+                        (click)="toggleTx(row.ticker)">{{ isTxOpen(row.ticker) ? '−' : '+' }}</button>
+                    }
+                    <span class="tk">{{ row.ticker }}</span>
+                  </span>@if (row.shares === 0) { <span class="closed-badge">Closed</span> }
+                  <span class="tk-sub">{{ row.price | portfolioFormat:'price' }} · {{ row.shares }} shares@if (txLots(row).length) { · {{ txLots(row).length }} buys }</span>
                 </td>
                 <td>{{ row.price | portfolioFormat:'price' }}</td>
                 <td>{{ row.shares }}</td>
@@ -42,6 +49,20 @@
                   <span class="m-sub">{{ row.invested | portfolioFormat:'usd' }} invested · <span [class.pos]="row.unrealised > 0" [class.neg]="row.unrealised < 0">{{ unrealPct(row) }}</span></span>
                 </td>
               </tr>
+              @if (isTxOpen(row.ticker) && txLots(row).length) {
+                <tr class="tx-detail">
+                  <td colspan="7">
+                    @for (lot of txLots(row); track $index) {
+                      <div class="tx-line">
+                        @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
+                        <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
+                        <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
+                        <span [class.pos]="lot.unrealised > 0" [class.neg]="lot.unrealised < 0"> · {{ lot.unrealised | portfolioFormat:'signed2' }}</span>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
             }
           </tbody>
         </table>

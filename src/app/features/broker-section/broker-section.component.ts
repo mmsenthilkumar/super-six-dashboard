@@ -8,9 +8,10 @@ import { PortfolioDataService } from '../../core/services/portfolio-data.service
 import type { BrokerSnapshot, HoldingRow } from '../../core/models/portfolio.models';
 
 /**
- * Reusable Tiger / IBKR section: logo toggle (show/hide stock list, shown by default),
- * multi-chip search + sort, holdings table (cards on mobile), equity/cash split always
- * visible below the list, 4-box summary, top holdings / biggest movers at the end.
+ * Reusable Tiger / IBKR section: logo toggle (show/hide stock list, hidden
+ * by default — tap the broker icon to open), multi-chip search + sort,
+ * holdings table (cards on mobile), equity/cash split always visible below
+ * the list, 4-box summary, top holdings / biggest movers at the end.
  */
 @Component({
   selector: 'app-broker-section',
@@ -22,7 +23,7 @@ import type { BrokerSnapshot, HoldingRow } from '../../core/models/portfolio.mod
 export class BrokerSectionComponent {
   @Input({ required: true }) snapshot!: BrokerSnapshot;
   protected dataSvc = inject(PortfolioDataService);
-  protected showHoldings = true;
+  protected showHoldings = false;
   protected chips: string[] = [];
   protected sort: SortKey = 'ticker';
   /** Tickers whose transaction lots are expanded (IBKR rows with >1 lot). */

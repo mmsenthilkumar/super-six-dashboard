@@ -40,13 +40,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.15: indexes only, no comparison, amounts in USD — also never
  * pushed (approval declined twice), then simplified to plain daily
  * closing prices, no money/seed at all, still 1.0.15. 1.0.16 IBKR
- * holdings grouped by ticker, with expandable transaction lots.
+ * holdings grouped by ticker, with expandable transaction lots. 1.0.17
+ * broker stock lists start collapsed — tap the Tiger/IBKR icon to open.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.16';
+export const APP_VERSION = '1.0.17';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

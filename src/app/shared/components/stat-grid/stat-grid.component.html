@@ -13,6 +13,7 @@
         <span class="g-lbl" [class.pos]="s.graphLabelClass === 'pos'" [class.neg]="s.graphLabelClass === 'neg'">{{ s.graphLabel }}</span>
       }
       <div class="s" [class.pos]="s.subClass === 'pos'" [class.neg]="s.subClass === 'neg'">{{ s.sub }}</div>
+      @if (s.note) { <div class="note">{{ s.note }}</div> }
     </div>
   }
 </div>

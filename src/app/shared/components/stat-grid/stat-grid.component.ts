@@ -14,6 +14,8 @@ export interface StatItem {
   spark?: number[];
   graphLabel?: string;
   graphLabelClass?: 'pos' | 'neg' | '';
+  /** Optional small-print line under the sub text. */
+  note?: string;
 }
 
 /** 4-card KPI grid (supports the compact hero mode and the larger broker/combined mode). */

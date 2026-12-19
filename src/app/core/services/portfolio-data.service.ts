@@ -52,12 +52,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.20 Profit Dashboard key rows highlighted: Total With Profit gold,
  * profit-% rows solid teal, after-expenses rows solid green; per-member
  * share summary under the table (gets back USD/SGD + profit/loss %).
+ * 1.0.21 Per-member cards by name (Senthil M, Harshini, Raj, Venkatesh,
+ * Kousik, Prasanna — equal shares) replacing the summary boxes.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.20';
+export const APP_VERSION = '1.0.21';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

@@ -11,6 +11,19 @@ export interface ProfitRow {
   kind: 'body' | 'total' | 'pct' | 'green';
 }
 
+export interface MemberCard {
+  name: string;
+  initial: string;
+  invested: string;
+  getsUsd: string;
+  getsSgd?: string;
+  profitPct: string;
+  profitClass: 'pos' | 'neg';
+}
+
+/** The six Super Six members, in Senthil's order (19 Dec 2026). Equal shares. */
+const MEMBER_NAMES = ['Senthil M', 'Harshini', 'Raj', 'Venkatesh', 'Kousik', 'Prasanna'];
+
 /** "Both brokers" panel: combined totals + Profit Dashboard table. */
 @Component({
   selector: 'app-combined-overview',
@@ -112,11 +125,11 @@ export class CombinedOverviewComponent {
   }
 
   /**
-   * Per-member summary under the Profit Dashboard (Senthil, 19 Dec 2026):
-   * what each of the 6 gets in USD and SGD, and the profit/loss %.
-   * Same live source as the table; SGD box only when the feed carries it.
+   * Per-member cards under the Profit Dashboard (Senthil, 19 Dec 2026):
+   * the six Super Six members by name, equal shares (group / 6), each with
+   * what they get back in USD and SGD and the profit/loss %.
    */
-  protected get memberStats(): StatItem[] {
+  protected get memberCards(): MemberCard[] {
     const t = this.data.tiger.totals;
     const pd = this.data.profitDashboard;
     const expenses = pd?.expensesUsd ?? t.expenses ?? 0;
@@ -130,29 +143,25 @@ export class CombinedOverviewComponent {
 
     const money = (v: number): string =>
       v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const signed = (v: number): string => (v >= 0 ? '+' : '−') + money(Math.abs(v));
     const pct = (v: number): string => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%';
-    const cls = (v: number): 'pos' | 'neg' => (v >= 0 ? 'pos' : 'neg');
 
     const investedEach = investment / 6;
     const getsUsdEach = afterExpenses / 6;
-    const profitUsdEach = getsUsdEach - investedEach;
+    const getsSgdEach = pd?.profitAfterExpensesSgd !== undefined ? pd.profitAfterExpensesSgd / 6 : undefined;
+    // SGD contributed per member, from the sheet's own SGD profit % base.
+    const contributedSgdEach = pd?.profitAfterExpensesSgd !== undefined && pd.profitPctSgd !== undefined
+      ? pd.profitAfterExpensesSgd / (1 + pd.profitPctSgd / 100) / 6
+      : undefined;
 
-    const items: StatItem[] = [
-      { label: 'Invested each', value: '$' + money(investedEach), sub: 'of $' + money(investment) + ' group', barPct: 100 / 6, barColor: 'var(--gold)' },
-      { label: 'Gets back (USD)', value: '$' + money(getsUsdEach), sub: signed(profitUsdEach) + (profitUsdEach >= 0 ? ' profit' : ' loss'), subClass: cls(profitUsdEach), barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--green)' },
-    ];
-    if (pd?.profitAfterExpensesSgd !== undefined && pd.profitPctSgd !== undefined) {
-      const getsSgdEach = pd.profitAfterExpensesSgd / 6;
-      const investedSgdEach = pd.profitAfterExpensesSgd / (1 + pd.profitPctSgd / 100) / 6;
-      const profitSgdEach = getsSgdEach - investedSgdEach;
-      items.push({ label: 'Gets back (SGD)', value: 'S$' + money(getsSgdEach), sub: signed(profitSgdEach) + (profitSgdEach >= 0 ? ' profit' : ' loss'), subClass: cls(profitSgdEach), barPct: Math.min(100, Math.abs(pd.profitPctSgd)), barColor: 'var(--green)' });
-      items.push({ label: 'Profit % each', value: pct(pctAfter), valueClass: cls(pctAfter), sub: 'USD · SGD ' + pct(pd.profitPctSgd), barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--teal)' });
-    } else {
-      items.push({ label: 'Profit each (USD)', value: signed(profitUsdEach), valueClass: cls(profitUsdEach), sub: pctAfter >= 0 ? 'profit' : 'loss', barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--green)' });
-      items.push({ label: 'Profit % each', value: pct(pctAfter), valueClass: cls(pctAfter), sub: 'USD, after expenses', barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--teal)' });
-    }
-    return items;
+    return MEMBER_NAMES.map((name) => ({
+      name,
+      initial: name.charAt(0),
+      invested: '$' + money(investedEach) + (contributedSgdEach !== undefined ? ' · S$' + money(contributedSgdEach) : ''),
+      getsUsd: '$' + money(getsUsdEach),
+      getsSgd: getsSgdEach !== undefined ? 'S$' + money(getsSgdEach) : undefined,
+      profitPct: pct(pctAfter) + ' USD' + (pd?.profitPctSgd !== undefined ? ' · ' + pct(pd.profitPctSgd) + ' SGD' : ''),
+      profitClass: pctAfter >= 0 ? 'pos' : 'neg',
+    }));
   }
 }
 

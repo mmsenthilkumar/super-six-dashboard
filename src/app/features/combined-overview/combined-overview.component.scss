@@ -18,6 +18,21 @@ app-equity-cash-split{display:block;margin-top:12px}
 .profit-table tbody tr.pr-pct td{background:var(--teal);color:#fff;font-weight:800}
 .profit-table tbody tr.pr-green td{background:var(--green);color:#fff;font-weight:800}
 .member-head{margin-top:14px;font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.member-card{background:var(--surface2);border:1px solid #cbd6e3;border-radius:8px;padding:10px 12px;min-width:0}
+.member-top{display:flex;align-items:center;gap:7px}
+.member-initial{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--gold-soft);color:var(--gold);font-size:.72rem;font-weight:800;flex:none}
+.member-name{font-weight:800;color:var(--ink);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-gets{font-size:1.05rem;font-weight:800;color:var(--ink);margin-top:7px;white-space:nowrap}
+.member-sgd{font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.member-sub{font-size:.68rem;font-weight:700;color:var(--muted);margin-top:5px;white-space:nowrap}
+.member-pct{font-size:.72rem;font-weight:800;margin-top:2px;white-space:nowrap}
+.member-pct.pos{color:var(--green)} .member-pct.neg{color:var(--red)}
+@media (max-width:760px){
+  .member-grid{grid-template-columns:repeat(2,1fr);gap:6px}
+  .member-card{padding:8px 10px}
+  .member-gets{font-size:.95rem}
+}
 @media (max-width:760px){
   app-equity-cash-split{margin-top:10px}
   .combined-block{padding:9px 11px 10px}

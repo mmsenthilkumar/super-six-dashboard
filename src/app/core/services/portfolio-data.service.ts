@@ -91,7 +91,7 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.36';
+export const APP_VERSION = '1.0.37';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

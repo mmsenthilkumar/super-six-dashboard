@@ -83,17 +83,30 @@ export class CombinedOverviewComponent {
    * rows are hidden — they need the sheet's USD/SGD rate.
    */
   protected get profitRows(): ProfitRow[] {
+    // Combined Tiger + IBKR (Senthil, 19 Dec 2026), matching the member
+    // cards below. Tiger figures from the sheet's Profit Dashboard block;
+    // IBKR from its tab totals. Expenses are Tiger's (IBKR has none in
+    // the sheet). SGD gets-back: Tiger sheet SGD + IBKR USD value at the
+    // Tiger block's implied rate; SGD % against combined SGD contributed
+    // from both tabs' "Total Amount" SGD columns.
     const t = this.data.tiger.totals;
+    const ib = this.data.ibkr.totals;
     const pd = this.data.profitDashboard;
     const expenses = pd?.expensesUsd ?? t.expenses ?? 0;
-    const investment = pd?.investmentUsd ?? t.contributed;
-    const realised = pd?.realisedUsd ?? t.realised + expenses;
-    const unrealised = pd?.unrealisedUsd ?? t.unrealised;
-    const totalWithProfit = pd?.totalWithProfitUsd ?? investment + realised + unrealised;
-    const afterExpenses = pd?.profitAfterExpensesUsd ?? totalWithProfit - expenses;
+    const tigerInvestment = pd?.investmentUsd ?? t.contributed;
+    const tigerRealised = pd?.realisedUsd ?? t.realised + expenses;
+    const tigerUnrealised = pd?.unrealisedUsd ?? t.unrealised;
+    const tigerAfterExpenses = pd?.profitAfterExpensesUsd ??
+      tigerInvestment + tigerRealised + tigerUnrealised - expenses;
+
+    const investment = tigerInvestment + ib.contributed;
+    const realised = tigerRealised + ib.realised;
+    const unrealised = tigerUnrealised + ib.unrealised;
+    const totalWithProfit = investment + realised + unrealised;
+    const afterExpenses = totalWithProfit - expenses;
     const pctOf = (v: number): number => (investment ? (v / investment) * 100 : 0);
-    const profitPct = pd?.profitPctUsd ?? pctOf(realised + unrealised);
-    const profitPctAfter = pd?.profitPctAfterExpensesUsd ?? pctOf(realised + unrealised - expenses);
+    const profitPct = pctOf(realised + unrealised);
+    const profitPctAfter = pctOf(realised + unrealised - expenses);
 
     const money = (v: number): string =>
       v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -115,10 +128,18 @@ export class CombinedOverviewComponent {
       row('Profit After Expenses (USD)', afterExpenses, 'body'),
       row('Profit % After Expenses (USD)', profitPctAfter, 'body', true),
     ];
-    if (pd?.profitAfterExpensesSgd !== undefined) {
-      rows.push(row('Profit After Expenses (SGD)', pd.profitAfterExpensesSgd, 'green'));
-      if (pd.profitPctSgd !== undefined) {
-        rows.push(row('Profit % (SGD)', pd.profitPctSgd, 'pct', true));
+    const impliedRate = pd?.profitAfterExpensesSgd && tigerAfterExpenses
+      ? pd.profitAfterExpensesSgd / tigerAfterExpenses
+      : undefined;
+    const tigerContributedSgd = pd?.investmentSgd ?? t.contributedSgd;
+    const contributedSgd = tigerContributedSgd && ib.contributedSgd
+      ? tigerContributedSgd + ib.contributedSgd
+      : undefined;
+    if (pd?.profitAfterExpensesSgd !== undefined && impliedRate) {
+      const afterExpensesSgd = pd.profitAfterExpensesSgd + ib.totalWithProfit * impliedRate;
+      rows.push(row('Profit After Expenses (SGD)', afterExpensesSgd, 'green'));
+      if (contributedSgd) {
+        rows.push(row('Profit % (SGD)', ((afterExpensesSgd - contributedSgd) / contributedSgd) * 100, 'pct', true));
       }
     }
     return rows;

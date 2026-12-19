@@ -64,6 +64,7 @@ export class CombinedOverviewComponent {
     const totalProfit = Math.round((c.unrealised + c.realised) * 100) / 100;
     const profitAfterExpenses = Math.round((totalProfit - expenses) * 100) / 100;
     const contributed = (t.contributed ?? 0) + (i.contributed ?? 0);
+    const contributedSgd = (t.contributedSgd ?? 0) + (i.contributedSgd ?? 0);
     const profitPct = contributed ? +((totalProfit / contributed) * 100).toFixed(2) : 0;
     const profitAfterPct = contributed ? +((profitAfterExpenses / contributed) * 100).toFixed(2) : 0;
     const cash = Math.round((t.cash + i.cash) * 100) / 100;
@@ -71,8 +72,8 @@ export class CombinedOverviewComponent {
     return [
       { label: 'Portfolio Profit', value: `${this.fmt.transform(totalProfit, 'signed')} (${profitPct >= 0 ? '+' : ''}${profitPct}%)`, valueClass: totalProfit >= 0 ? 'pos' : 'neg', barPct: Math.min(100, Math.abs(profitPct)), barColor: 'var(--green)', graphLabel: '% profit on total contribution', graphLabelClass: totalProfit >= 0 ? 'pos' : 'neg', sub: `Unrealised ${this.fmt.transform(c.unrealised, 'signed')} · Realised ${this.fmt.transform(c.realised, 'signed')} · Expenses ${this.fmt.transform(-expenses, 'signed')}`, note: `${this.fmt.transform(profitAfterExpenses, 'signed')} (${profitAfterPct >= 0 ? '+' : ''}${profitAfterPct}%) after expenses` },
       { label: 'Portfolio Investment', value: this.fmt.transform(c.invested, 'usd') + ' USD', barPct: investedPct, barColor: 'var(--tiger)', graphLabel: `${investedPct}% of value`, sub: `Tiger ${this.fmt.transform(t.invested, 'usd')} · IBKR ${this.fmt.transform(i.invested, 'usd')}`, note: `Total portfolio ${this.fmt.transform(c.invested + c.unrealised, 'usd')} USD (investment + unrealised profit)` },
-      { label: 'Combined value', value: this.fmt.transform(c.combined, 'usd'), barPct: c.combinedPct, barColor: 'var(--gold)', graphLabel: `${c.combinedPct}% of $1M`, sub: `Tiger ${this.fmt.transform(this.data.profitDashboard?.profitAfterExpensesUsd ?? t.totalWithProfit - expenses, 'usd')} · IBKR ${this.fmt.transform(i.totalWithProfit, 'usd')} · after expenses` },
-      { label: 'Cash', value: this.fmt.transform(cash, 'usd'), barPct: Math.min(100, Math.abs(cashPct)), barColor: 'var(--teal)', graphLabel: `${cashPct}% of value`, sub: `Tiger ${this.fmt.transform(t.cash, 'usd')} · IBKR ${this.fmt.transform(i.cash, 'usd')}` },
+      { label: 'Combined value', value: this.fmt.transform(c.combined, 'usd') + ' USD', barPct: c.combinedPct, barColor: 'var(--gold)', graphLabel: `${c.combinedPct}% of $1M · after expenses`, sub: `Individual contribution ${this.fmt.transform(contributed / 6, 'usd')} USD`, note: contributedSgd ? `${this.fmt.transform(contributedSgd / 6, 'usd').replace('$', '')} SGD per member` : undefined },
+      { label: 'Cash', value: this.fmt.transform(cash, 'usd'), barPct: Math.min(100, Math.abs(cashPct)), barColor: 'var(--teal)', graphLabel: `${cashPct}% of value`, sub: `Tiger ${this.fmt.transform(t.cash, 'usd')} · IBKR ${this.fmt.transform(i.cash, 'usd')}`, note: '* including expenses' },
     ];
   }
 

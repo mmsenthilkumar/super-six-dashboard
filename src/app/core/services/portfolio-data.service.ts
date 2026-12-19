@@ -66,12 +66,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.23 Data locked behind Cloudflare Access: app fetches /api/data
  * (Pages Function proxy adding the secret DATA_KEY server-side);
  * Apps Script refuses requests without the key.
+ * 1.0.24 Member cards combine Tiger + IBKR (contributed/gets back both
+ * brokers; IBKR SGD at the sheet's implied rate). Table stays Tiger block.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.23';
+export const APP_VERSION = '1.0.24';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

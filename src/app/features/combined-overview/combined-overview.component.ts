@@ -126,48 +126,71 @@ export class CombinedOverviewComponent {
 
   /**
    * Per-member cards under the Profit Dashboard (Senthil, 19 Dec 2026):
-   * the six Super Six members by name, equal shares (group / 6), each with
-   * what they get back in USD and SGD and the profit/loss %.
+   * the six Super Six members by name, equal shares (group / 6) of
+   * Tiger + IBKR combined: contributed, profit, profit %, gets back,
+   * in USD and SGD.
    */
   protected get memberCards(): MemberCard[] {
+    // Combined Tiger + IBKR (Senthil, 19 Dec 2026): the Profit Dashboard
+    // table above stays the Tiger sheet block as-is; the member cards
+    // show each person's share of BOTH brokers together.
     const t = this.data.tiger.totals;
+    const ib = this.data.ibkr.totals;
     const pd = this.data.profitDashboard;
     const expenses = pd?.expensesUsd ?? t.expenses ?? 0;
-    const investment = pd?.investmentUsd ?? t.contributed;
+    const tigerInvestment = pd?.investmentUsd ?? t.contributed;
     const realised = pd?.realisedUsd ?? t.realised + expenses;
     const unrealised = pd?.unrealisedUsd ?? t.unrealised;
-    const totalWithProfit = pd?.totalWithProfitUsd ?? investment + realised + unrealised;
-    const afterExpenses = pd?.profitAfterExpensesUsd ?? totalWithProfit - expenses;
-    const pctAfter = pd?.profitPctAfterExpensesUsd ??
-      (investment ? ((realised + unrealised - expenses) / investment) * 100 : 0);
+    const totalWithProfit = pd?.totalWithProfitUsd ?? tigerInvestment + realised + unrealised;
+    const tigerAfterExpenses = pd?.profitAfterExpensesUsd ?? totalWithProfit - expenses;
 
     const money = (v: number): string =>
       v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const pct = (v: number): string => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%';
-
-    const investedEach = investment / 6;
-    const getsUsdEach = afterExpenses / 6;
-    const getsSgdEach = pd?.profitAfterExpensesSgd !== undefined ? pd.profitAfterExpensesSgd / 6 : undefined;
-    // SGD contributed per member: sheet data only (Profit Dashboard
-    // "Investment Amount (SGD)" row if present, else the sheet's
-    // "Total Amount" SGD column). No hardcoding, no derivation.
-    const contributedSgdGroup = pd?.investmentSgd ?? t.contributedSgd;
-    const contributedSgdEach = contributedSgdGroup ? contributedSgdGroup / 6 : undefined;
-
     const signed = (v: number): string => (v >= 0 ? '+' : '−') + money(Math.abs(v));
-    const profitUsdEach = getsUsdEach - investedEach;
+
+    // Contributed: sheet data only, both brokers. SGD from the sheet's
+    // "Total Amount" SGD columns (Tiger + IBKR tabs). No hardcoding.
+    const contributedUsdGroup = tigerInvestment + ib.contributed;
+    const tigerContributedSgd = pd?.investmentSgd ?? t.contributedSgd;
+    const contributedSgdGroup = tigerContributedSgd && ib.contributedSgd
+      ? tigerContributedSgd + ib.contributedSgd
+      : undefined;
+
+    // Gets back: Tiger profit-after-expenses + IBKR account value.
+    // SGD: Tiger sheet SGD figure + IBKR USD value at the sheet's own
+    // implied USD/SGD rate (Tiger SGD / Tiger USD from the block).
+    const getsUsdGroup = tigerAfterExpenses + ib.totalWithProfit;
+    const impliedRate = pd?.profitAfterExpensesSgd && tigerAfterExpenses
+      ? pd.profitAfterExpensesSgd / tigerAfterExpenses
+      : undefined;
+    const getsSgdGroup = pd?.profitAfterExpensesSgd !== undefined && impliedRate
+      ? pd.profitAfterExpensesSgd + ib.totalWithProfit * impliedRate
+      : undefined;
+
+    const contributedUsdEach = contributedUsdGroup / 6;
+    const contributedSgdEach = contributedSgdGroup ? contributedSgdGroup / 6 : undefined;
+    const getsUsdEach = getsUsdGroup / 6;
+    const getsSgdEach = getsSgdGroup !== undefined ? getsSgdGroup / 6 : undefined;
+    const profitUsdEach = getsUsdEach - contributedUsdEach;
     const profitSgdEach = getsSgdEach !== undefined && contributedSgdEach !== undefined
       ? getsSgdEach - contributedSgdEach
+      : undefined;
+    const profitPctUsd = contributedUsdGroup
+      ? ((getsUsdGroup - contributedUsdGroup) / contributedUsdGroup) * 100
+      : 0;
+    const profitPctSgd = getsSgdGroup !== undefined && contributedSgdGroup
+      ? ((getsSgdGroup - contributedSgdGroup) / contributedSgdGroup) * 100
       : undefined;
 
     return MEMBER_NAMES.map((name) => ({
       name,
       initial: name.charAt(0),
-      contributed: money(investedEach) + ' USD' + (contributedSgdEach !== undefined ? ' · ' + money(contributedSgdEach) + ' SGD' : ''),
+      contributed: money(contributedUsdEach) + ' USD' + (contributedSgdEach !== undefined ? ' · ' + money(contributedSgdEach) + ' SGD' : ''),
       profit: signed(profitUsdEach) + ' USD' + (profitSgdEach !== undefined ? ' · ' + signed(profitSgdEach) + ' SGD' : ''),
-      profitPct: pct(pctAfter) + ' USD' + (pd?.profitPctSgd !== undefined ? ' · ' + pct(pd.profitPctSgd) + ' SGD' : ''),
+      profitPct: pct(profitPctUsd) + ' USD' + (profitPctSgd !== undefined ? ' · ' + pct(profitPctSgd) + ' SGD' : ''),
       getsBack: money(getsUsdEach) + ' USD' + (getsSgdEach !== undefined ? ' · ' + money(getsSgdEach) + ' SGD' : ''),
-      profitClass: pctAfter >= 0 ? 'pos' : 'neg',
+      profitClass: profitPctUsd >= 0 ? 'pos' : 'neg',
     }));
   }
 }

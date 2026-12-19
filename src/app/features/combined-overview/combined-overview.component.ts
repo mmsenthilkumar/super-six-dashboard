@@ -70,8 +70,8 @@ export class CombinedOverviewComponent {
     const cashPct = c.combined ? +((cash / c.combined) * 100).toFixed(1) : 0;
     return [
       { label: 'Portfolio Profit', value: `${this.fmt.transform(totalProfit, 'signed')} (${profitPct >= 0 ? '+' : ''}${profitPct}%)`, valueClass: totalProfit >= 0 ? 'pos' : 'neg', barPct: Math.min(100, Math.abs(profitPct)), barColor: 'var(--green)', graphLabel: '% profit on total contribution', graphLabelClass: totalProfit >= 0 ? 'pos' : 'neg', sub: `Unrealised ${this.fmt.transform(c.unrealised, 'signed')} · Realised ${this.fmt.transform(c.realised, 'signed')} · Expenses ${this.fmt.transform(-expenses, 'signed')}`, note: `${this.fmt.transform(profitAfterExpenses, 'signed')} (${profitAfterPct >= 0 ? '+' : ''}${profitAfterPct}%) after expenses` },
-      { label: 'Portfolio Investment', value: this.fmt.transform(c.invested, 'usd') + ' USD', barPct: investedPct, barColor: 'var(--tiger)', graphLabel: `${investedPct}% of value`, sub: `Tiger ${this.fmt.transform(t.invested, 'usd')} · IBKR ${this.fmt.transform(i.invested, 'usd')}` },
-      { label: 'Combined value', value: this.fmt.transform(c.combined, 'usd'), barPct: c.combinedPct, barColor: 'var(--gold)', graphLabel: `${c.combinedPct}% of $1M`, sub: `Tiger ${this.fmt.transform(t.totalWithProfit, 'usd')} · IBKR ${this.fmt.transform(i.totalWithProfit, 'usd')}` },
+      { label: 'Portfolio Investment', value: this.fmt.transform(c.invested, 'usd') + ' USD', barPct: investedPct, barColor: 'var(--tiger)', graphLabel: `${investedPct}% of value`, sub: `Tiger ${this.fmt.transform(t.invested, 'usd')} · IBKR ${this.fmt.transform(i.invested, 'usd')}`, note: `Total portfolio ${this.fmt.transform(c.invested + c.unrealised, 'usd')} USD` },
+      { label: 'Combined value', value: this.fmt.transform(c.combined, 'usd'), barPct: c.combinedPct, barColor: 'var(--gold)', graphLabel: `${c.combinedPct}% of $1M`, sub: `Tiger ${this.fmt.transform(this.data.profitDashboard?.profitAfterExpensesUsd ?? t.totalWithProfit - expenses, 'usd')} · IBKR ${this.fmt.transform(i.totalWithProfit, 'usd')} · after expenses` },
       { label: 'Cash', value: this.fmt.transform(cash, 'usd'), barPct: Math.min(100, Math.abs(cashPct)), barColor: 'var(--teal)', graphLabel: `${cashPct}% of value`, sub: `Tiger ${this.fmt.transform(t.cash, 'usd')} · IBKR ${this.fmt.transform(i.cash, 'usd')}` },
     ];
   }
@@ -80,7 +80,7 @@ export class CombinedOverviewComponent {
    * Combined equity/cash split (28 Nov 2026, Senthil's ask): the Both tab
    * showed no split while Tiger/IBKR tabs did. Computed live from the two
    * brokers' totals: cash and contributed are plain sums; the percentages
-   * are shares of the COMBINED value (total with profit), so equity +
+   * are shares of the COMBINED value (after expenses), so equity +
    * cash = 100%. Note the per-broker tabs use the sheet's own side-panel
    * fractions instead, so the combined % is not a blend of the two tabs'
    * % — it is the same split measured on the combined value.
@@ -90,7 +90,8 @@ export class CombinedOverviewComponent {
     const i = this.data.ibkr.totals;
     const cash = Math.round((t.cash + i.cash) * 100) / 100;
     const contributed = Math.round((t.contributed + i.contributed) * 100) / 100;
-    const value = t.totalWithProfit + i.totalWithProfit;
+    const expenses = t.expenses ?? this.data.profitDashboard?.expensesUsd ?? 0;
+    const value = t.totalWithProfit - expenses + i.totalWithProfit;
     const cashPct = value ? Math.round((cash / value) * 10000) / 100 : 0;
     return { equityPct: Math.round((100 - cashPct) * 100) / 100, cashPct, cash, contributed };
   }

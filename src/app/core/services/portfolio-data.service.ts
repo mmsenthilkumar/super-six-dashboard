@@ -83,12 +83,15 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.31 "Total invested" card renamed "Portfolio Investment" (his pick),
  * moved to second position.
  * 1.0.32 USD shown beside the Portfolio Investment amount.
+ * 1.0.33 Combined value is after expenses (Tiger gross total-with-profit
+ * minus sheet expenses + IBKR), matching Profit After Expenses and the
+ * member cards' gets-back total; hero milestone progress uses it too.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.32';
+export const APP_VERSION = '1.0.33';
 
 export type DataSource = 'loading' | 'live' | 'error';
 
@@ -239,7 +242,10 @@ function snapshotFromResponse(res: PortfolioResponse): PortfolioData {
     ibkrNotes,
     ibkrNoteInfo,
   );
-  const combined = Math.round(tiger.totals.totalWithProfit + ibkr.totals.totalWithProfit);
+  // Tiger totalWithProfit is GROSS (before sheet expenses, which already
+  // left the cash balance); combined real value deducts expenses once.
+  const expenses = tiger.totals.expenses ?? res.tiger.profitDashboard?.expensesUsd ?? 0;
+  const combined = Math.round(tiger.totals.totalWithProfit - expenses + ibkr.totals.totalWithProfit);
   const challenge: ChallengeMeta = {
     groupName: CHALLENGE.groupName,
     title: CHALLENGE.title,
@@ -395,7 +401,8 @@ export class PortfolioDataService {
 
   // --- Derived helpers (used by the combined overview) ---
   combinedValue(d: PortfolioData): number {
-    return Math.round(d.tiger.totals.totalWithProfit + d.ibkr.totals.totalWithProfit);
+    const expenses = d.tiger.totals.expenses ?? d.profitDashboard?.expensesUsd ?? 0;
+    return Math.round(d.tiger.totals.totalWithProfit - expenses + d.ibkr.totals.totalWithProfit);
   }
   sortedRows(rows: HoldingRow[], sort: string): HoldingRow[] {
     const list = [...rows];

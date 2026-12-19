@@ -18,7 +18,14 @@ app-equity-cash-split{display:block;margin-top:12px}
 .profit-table tbody tr.pr-total td{background:var(--gold-soft);color:var(--gold);font-weight:800}
 .profit-table tbody tr.pr-pct td{background:var(--teal-soft);color:var(--teal);font-weight:800}
 .profit-table tbody tr.pr-green td{background:var(--green-soft);color:var(--green);font-weight:800}
-.member-head{margin-top:14px;font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.member-head-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.member-head{font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.currency-toggle{display:inline-flex;border:1px solid #cbd6e3;border-radius:99px;overflow:hidden;background:var(--surface)}
+.currency-toggle button{border:none;background:transparent;padding:4px 12px;font-size:.68rem;font-weight:800;letter-spacing:.05em;color:var(--muted);cursor:pointer}
+.currency-toggle button.active{background:var(--teal);color:#fff}
+.member-fx{font-size:.64rem;font-weight:700;margin-top:6px;text-align:right}
+.member-fx.pos{color:var(--green)} .member-fx.neg{color:var(--red)}
+.member-fx-sub{font-size:.58rem;font-weight:600;color:var(--muted);margin-top:2px;text-align:right;line-height:1.35}
 .member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .member-card{background:var(--surface2);border:1px solid #cbd6e3;border-radius:8px;padding:10px 12px;min-width:0}
 .member-top{display:flex;align-items:center;gap:7px}

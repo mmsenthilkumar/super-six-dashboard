@@ -19,6 +19,10 @@ export interface MemberCard {
   profitPct: string;
   getsBack: string;
   profitClass: 'pos' | 'neg';
+  /** SGD view only: currency-conversion gain/loss note + explanation. */
+  fxNote?: string;
+  fxSub?: string;
+  fxClass?: 'pos' | 'neg';
 }
 
 /** The six Super Six members, in Senthil's order (19 Dec 2026). Equal shares. */
@@ -34,6 +38,11 @@ const MEMBER_NAMES = ['Senthil Mondae', 'Harshini', 'Raj Kumar', 'Venkatesh', 'K
 })
 export class CombinedOverviewComponent {
   @Input({ required: true }) data!: PortfolioData;
+  /** Member cards show one currency at a time; USD by default. */
+  protected currency: 'USD' | 'SGD' = 'USD';
+  protected setCurrency(c: 'USD' | 'SGD'): void {
+    this.currency = c;
+  }
   private fmt = new PortfolioFormatPipe();
 
   protected get stats(): StatItem[] {
@@ -204,14 +213,35 @@ export class CombinedOverviewComponent {
       ? ((getsSgdGroup - contributedSgdGroup) / contributedSgdGroup) * 100
       : undefined;
 
+    // Currency-conversion effect for the SGD view: contributions went in
+    // at contributedSgd/contributedUsd, value today converts at the sheet's
+    // implied rate. The gap is the FX gain/loss inside the SGD profit.
+    const contributionRate = contributedSgdGroup && contributedUsdGroup
+      ? contributedSgdGroup / contributedUsdGroup
+      : undefined;
+    const fxPct = impliedRate && contributionRate
+      ? (impliedRate / contributionRate - 1) * 100
+      : undefined;
+    const fxAmountEach = profitSgdEach !== undefined && impliedRate
+      ? profitSgdEach - profitUsdEach * impliedRate
+      : undefined;
+
+    const inSgd = this.currency === 'SGD' && contributedSgdEach !== undefined;
     return MEMBER_NAMES.map((name) => ({
       name,
       initial: name.charAt(0),
-      contributed: money(contributedUsdEach) + ' USD' + (contributedSgdEach !== undefined ? ' · ' + money(contributedSgdEach) + ' SGD' : ''),
-      profit: signed(profitUsdEach) + ' USD' + (profitSgdEach !== undefined ? ' · ' + signed(profitSgdEach) + ' SGD' : ''),
-      profitPct: pct(profitPctUsd) + ' USD' + (profitPctSgd !== undefined ? ' · ' + pct(profitPctSgd) + ' SGD' : ''),
-      getsBack: money(getsUsdEach) + ' USD' + (getsSgdEach !== undefined ? ' · ' + money(getsSgdEach) + ' SGD' : ''),
-      profitClass: profitPctUsd >= 0 ? 'pos' : 'neg',
+      contributed: money(inSgd ? contributedSgdEach! : contributedUsdEach) + ' ' + (inSgd ? 'SGD' : 'USD'),
+      profit: signed(inSgd ? profitSgdEach! : profitUsdEach) + ' ' + (inSgd ? 'SGD' : 'USD'),
+      profitPct: pct(inSgd && profitPctSgd !== undefined ? profitPctSgd : profitPctUsd),
+      getsBack: money(inSgd ? getsSgdEach! : getsUsdEach) + ' ' + (inSgd ? 'SGD' : 'USD'),
+      profitClass: (inSgd && profitPctSgd !== undefined ? profitPctSgd : profitPctUsd) >= 0 ? 'pos' : 'neg',
+      fxNote: inSgd && fxPct !== undefined
+        ? 'Currency conversion ' + (fxPct >= 0 ? 'gain ' : 'loss ') + pct(fxPct) + ' *'
+        : undefined,
+      fxSub: inSgd && fxPct !== undefined
+        ? '* If realised the final settlement in SGD (USD is the base portfolio currency) — this is the conversion profit / loss you would incur.'
+        : undefined,
+      fxClass: fxPct !== undefined && fxPct >= 0 ? 'pos' : 'neg',
     }));
   }
 }

@@ -20,7 +20,18 @@ var SHEET_ID = '1aBArvu654WCjovWxIcrjLCfEg07KFt9Z324Xc4jQJys';
 var TIGER_TAB = 'Tiger - US Markets';
 var IBKR_TAB = 'IBKR - US Markets';
 
-function doGet() {
+function doGet(e) {
+  // Lock: when the DATA_KEY script property is set (Project Settings ->
+  // Script Properties), only requests carrying ?key=<DATA_KEY> get data.
+  // The dashboard reaches this through its Cloudflare Pages proxy, which
+  // adds the key server-side behind the Access login. Direct use of this
+  // link without the key returns an error. If the property is not set
+  // yet, requests pass (transition state before the lock is switched on).
+  var expectedKey = PropertiesService.getScriptProperties().getProperty('DATA_KEY');
+  if (expectedKey && (!e || !e.parameter || e.parameter.key !== expectedKey)) {
+    return ContentService.createTextOutput(JSON.stringify({ error: 'unauthorized' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var out = {
     tiger: readBroker(ss, TIGER_TAB, true),

@@ -11,7 +11,11 @@ import type { BrokerSnapshot, BrokerTotals, ChallengeMeta, HoldingRow, Portfolio
  * this URL, and if the fetch fails the page stays empty (no stale snapshot
  * is shown — that behaviour was removed 20 Nov 2026 at Senthil's direction).
  */
-export const APPS_SCRIPT_DATA_URL = 'https://script.google.com/macros/s/AKfycbwdVLkBETXRctt0xjlhdxdoesmhC-ag0q4HMb17Gs16sSQL5_s-jIEIf80pVZrV6Rlg/exec';
+// Data comes through the Pages proxy (functions/api/data.js), which sits
+// behind the same Cloudflare Access login as this page and adds the
+// secret key server-side. The Apps Script link itself is never exposed
+// to the browser and refuses requests without the key.
+export const APPS_SCRIPT_DATA_URL = '/api/data';
 
 /** Auto-refresh interval: fetch on load, then every 15 minutes. */
 export const AUTO_REFRESH_MS = 15 * 60 * 1000;
@@ -59,12 +63,15 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * member cards Contributed -> Profit -> Profit % -> Gets back, USD/SGD
  * on every row; SGD contributed from sheet data only (Code.gs reads the
  * "Total Amount" SGD column / "Investment Amount (SGD)" label).
+ * 1.0.23 Data locked behind Cloudflare Access: app fetches /api/data
+ * (Pages Function proxy adding the secret DATA_KEY server-side);
+ * Apps Script refuses requests without the key.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.22';
+export const APP_VERSION = '1.0.23';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

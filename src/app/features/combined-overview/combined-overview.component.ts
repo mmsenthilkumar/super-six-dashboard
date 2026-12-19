@@ -8,7 +8,7 @@ export interface ProfitRow {
   label: string;
   group: string;
   individual: string;
-  kind: 'body' | 'pct' | 'green';
+  kind: 'body' | 'total' | 'pct' | 'green';
 }
 
 /** "Both brokers" panel: combined totals + Profit Dashboard table. */
@@ -96,9 +96,9 @@ export class CombinedOverviewComponent {
       row('Investment Amount (USD)', investment, 'body'),
       row('Realised Profit (USD)', realised, 'body'),
       row('Un-Realised Profit (USD)', unrealised, 'body'),
-      row('Total With Profit (USD)', totalWithProfit, 'body'),
+      row('Total With Profit (USD)', totalWithProfit, 'total'),
       row('Profit % (USD)', profitPct, 'pct', true),
-      row('Total Expenses / Distribution (USD)', expenses, 'green'),
+      row('Total Expenses / Distribution (USD)', expenses, 'body'),
       row('Profit After Expenses (USD)', afterExpenses, 'green'),
       row('Profit % After Expenses (USD)', profitPctAfter, 'pct', true),
     ];
@@ -110,4 +110,49 @@ export class CombinedOverviewComponent {
     }
     return rows;
   }
+
+  /**
+   * Per-member summary under the Profit Dashboard (Senthil, 19 Dec 2026):
+   * what each of the 6 gets in USD and SGD, and the profit/loss %.
+   * Same live source as the table; SGD box only when the feed carries it.
+   */
+  protected get memberStats(): StatItem[] {
+    const t = this.data.tiger.totals;
+    const pd = this.data.profitDashboard;
+    const expenses = pd?.expensesUsd ?? t.expenses ?? 0;
+    const investment = pd?.investmentUsd ?? t.contributed;
+    const realised = pd?.realisedUsd ?? t.realised + expenses;
+    const unrealised = pd?.unrealisedUsd ?? t.unrealised;
+    const totalWithProfit = pd?.totalWithProfitUsd ?? investment + realised + unrealised;
+    const afterExpenses = pd?.profitAfterExpensesUsd ?? totalWithProfit - expenses;
+    const pctAfter = pd?.profitPctAfterExpensesUsd ??
+      (investment ? ((realised + unrealised - expenses) / investment) * 100 : 0);
+
+    const money = (v: number): string =>
+      v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const signed = (v: number): string => (v >= 0 ? '+' : '−') + money(Math.abs(v));
+    const pct = (v: number): string => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%';
+    const cls = (v: number): 'pos' | 'neg' => (v >= 0 ? 'pos' : 'neg');
+
+    const investedEach = investment / 6;
+    const getsUsdEach = afterExpenses / 6;
+    const profitUsdEach = getsUsdEach - investedEach;
+
+    const items: StatItem[] = [
+      { label: 'Invested each', value: '$' + money(investedEach), sub: 'of $' + money(investment) + ' group', barPct: 100 / 6, barColor: 'var(--gold)' },
+      { label: 'Gets back (USD)', value: '$' + money(getsUsdEach), sub: signed(profitUsdEach) + (profitUsdEach >= 0 ? ' profit' : ' loss'), subClass: cls(profitUsdEach), barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--green)' },
+    ];
+    if (pd?.profitAfterExpensesSgd !== undefined && pd.profitPctSgd !== undefined) {
+      const getsSgdEach = pd.profitAfterExpensesSgd / 6;
+      const investedSgdEach = pd.profitAfterExpensesSgd / (1 + pd.profitPctSgd / 100) / 6;
+      const profitSgdEach = getsSgdEach - investedSgdEach;
+      items.push({ label: 'Gets back (SGD)', value: 'S$' + money(getsSgdEach), sub: signed(profitSgdEach) + (profitSgdEach >= 0 ? ' profit' : ' loss'), subClass: cls(profitSgdEach), barPct: Math.min(100, Math.abs(pd.profitPctSgd)), barColor: 'var(--green)' });
+      items.push({ label: 'Profit % each', value: pct(pctAfter), valueClass: cls(pctAfter), sub: 'USD · SGD ' + pct(pd.profitPctSgd), barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--teal)' });
+    } else {
+      items.push({ label: 'Profit each (USD)', value: signed(profitUsdEach), valueClass: cls(profitUsdEach), sub: pctAfter >= 0 ? 'profit' : 'loss', barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--green)' });
+      items.push({ label: 'Profit % each', value: pct(pctAfter), valueClass: cls(pctAfter), sub: 'USD, after expenses', barPct: Math.min(100, Math.abs(pctAfter)), barColor: 'var(--teal)' });
+    }
+    return items;
+  }
 }
+

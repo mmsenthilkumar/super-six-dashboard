@@ -80,12 +80,13 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * ("In shares now" rename proposed and reverted by Senthil same day.)
  * 1.0.30 Portfolio Profit shows % profit on total contribution beside
  * the amount, and in the after-expenses small print.
+ * 1.0.31 "Total invested" card renamed "Portfolio Investment" (his pick).
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.30';
+export const APP_VERSION = '1.0.31';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

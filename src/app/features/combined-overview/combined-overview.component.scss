@@ -4,16 +4,17 @@
 .tag-both{background:var(--surface2);color:var(--ink);border:1px solid var(--ink)}
 .combined-sub{color:var(--muted);font-weight:700;font-size:.78rem}
 app-equity-cash-split{display:block;margin-top:12px}
-/* Profit Dashboard table — colours follow Senthil's sheet block:
-   gold header, cream body rows, dark profit-% rows, green after-expenses. */
-.profit-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.82rem}
-.profit-table th,.profit-table td{border:1px solid #b8c2cc;padding:6px 10px;text-align:right;font-weight:600;white-space:nowrap}
+/* Profit Dashboard table — styled to the page design: surface2 card,
+   uppercase muted header labels like the stat boxes, page tokens only.
+   Profit-% rows teal-soft, after-expenses rows green-soft. */
+.profit-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;background:var(--surface2);border:1px solid #cbd6e3;border-radius:8px;overflow:hidden;font-size:.82rem}
+.profit-table th,.profit-table td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 .profit-table th:first-child,.profit-table td:first-child{text-align:left}
-.profit-table thead th{background:#f6d365;color:var(--ink);font-weight:800;text-align:right}
-.profit-table thead th:first-child{text-align:left}
-.profit-table tbody tr.pr-body td{background:#fff8e1}
-.profit-table tbody tr.pr-green td{background:#d9ead3}
-.profit-table tbody tr.pr-pct td{background:#3c4043;color:#fff;font-weight:800}
+.profit-table thead th{font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:9px;padding-bottom:7px}
+.profit-table tbody td{font-weight:700;color:var(--ink)}
+.profit-table tbody tr:last-child td{border-bottom:none}
+.profit-table tbody tr.pr-pct td{background:var(--teal-soft);color:var(--teal);font-weight:800}
+.profit-table tbody tr.pr-green td{background:var(--green-soft);color:var(--green);font-weight:800}
 @media (max-width:760px){
   app-equity-cash-split{margin-top:10px}
   .combined-block{padding:9px 11px 10px}

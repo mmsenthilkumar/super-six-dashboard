@@ -11,7 +11,7 @@ import type { BrokerSnapshot, BrokerTotals, ChallengeMeta, HoldingRow, Portfolio
  * this URL, and if the fetch fails the page stays empty (no stale snapshot
  * is shown — that behaviour was removed 20 Nov 2026 at Senthil's direction).
  */
-export const APPS_SCRIPT_DATA_URL = 'https://script.google.com/macros/s/AKfycbxhKB-dXE0-HiDGe2xQUkIiiUTd1QIWMa43qoZBLRMe5XopKTHFiykB0LRXiQmXjMp6Mg/exec';
+export const APPS_SCRIPT_DATA_URL = 'https://script.google.com/macros/s/AKfycbwdVLkBETXRctt0xjlhdxdoesmhC-ag0q4HMb17Gs16sSQL5_s-jIEIf80pVZrV6Rlg/exec';
 
 /** Auto-refresh interval: fetch on load, then every 15 minutes. */
 export const AUTO_REFRESH_MS = 15 * 60 * 1000;
@@ -44,12 +44,17 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * broker stock lists start collapsed — tap the Tiger/IBKR icon to open.
  * 1.0.18 Both tab: VOO/QQQ index charts replaced by the Profit Dashboard
  * table from the Tiger tab (Group + Individual /6, USD + SGD rows).
+ * 1.0.19 Profit Dashboard table restyled to the page design (surface2
+ * card, uppercase muted header, teal profit-% rows, green after-expenses);
+ * data endpoint switched to deployment AKfycbwdVL (Version 2, 19 Dec 2026)
+ * — the script project Senthil redeployed with the profit-dashboard reader;
+ * the old AKfycbxhKB deployment still serves the pre-SGD format.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.18';
+export const APP_VERSION = '1.0.19';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

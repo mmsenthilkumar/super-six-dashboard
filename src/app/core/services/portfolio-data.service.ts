@@ -73,12 +73,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.27 Member cards: USD/SGD toggle (USD default), one currency at a
  * time; SGD view adds currency-conversion gain/loss note with %;
  * member cards moved above the Profit Dashboard table.
+ * 1.0.28 Both tab cards: Unrealised + Realised merged into Total profit
+ * (after expenses, % on contributed); Cash card takes the fourth slot.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.27';
+export const APP_VERSION = '1.0.28';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

@@ -52,14 +52,21 @@ export class CombinedOverviewComponent {
     const c = this.data.challenge;
     const t = this.data.tiger.totals;
     const i = this.data.ibkr.totals;
-    const unrealPct = c.invested ? +((c.unrealised / c.invested) * 100).toFixed(1) : 0;
-    const realisedPct = c.invested ? +((c.realised / c.invested) * 100).toFixed(1) : 0;
     const investedPct = c.combined ? +((c.invested / c.combined) * 100).toFixed(1) : 0;
+    // Total profit (19 Dec 2026, Senthil's choice): Unrealised + Realised
+    // merged into one card; realised is already net of expenses, so this
+    // is profit after expenses. % is on contributed, matching the Profit
+    // Dashboard table. Cash takes the fourth slot.
+    const totalProfit = Math.round((c.unrealised + c.realised) * 100) / 100;
+    const contributed = (t.contributed ?? 0) + (i.contributed ?? 0);
+    const profitPct = contributed ? +((totalProfit / contributed) * 100).toFixed(2) : 0;
+    const cash = Math.round((t.cash + i.cash) * 100) / 100;
+    const cashPct = c.combined ? +((cash / c.combined) * 100).toFixed(1) : 0;
     return [
+      { label: 'Total profit', value: this.fmt.transform(totalProfit, 'signed'), valueClass: totalProfit >= 0 ? 'pos' : 'neg', barPct: Math.min(100, Math.abs(profitPct)), barColor: 'var(--green)', graphLabel: `${profitPct >= 0 ? '+' : ''}${profitPct}% on contributed`, graphLabelClass: totalProfit >= 0 ? 'pos' : 'neg', sub: `Unrealised ${this.fmt.transform(c.unrealised, 'signed')} · Realised ${this.fmt.transform(c.realised, 'signed')}` },
       { label: 'Combined value', value: this.fmt.transform(c.combined, 'usd'), barPct: c.combinedPct, barColor: 'var(--gold)', graphLabel: `${c.combinedPct}% of $1M`, sub: `Tiger ${this.fmt.transform(t.totalWithProfit, 'usd')} · IBKR ${this.fmt.transform(i.totalWithProfit, 'usd')}` },
       { label: 'Total invested', value: this.fmt.transform(c.invested, 'usd'), barPct: investedPct, barColor: 'var(--tiger)', graphLabel: `${investedPct}% of value`, sub: `Tiger ${this.fmt.transform(t.invested, 'usd')} · IBKR ${this.fmt.transform(i.invested, 'usd')}` },
-      { label: 'Unrealised P/L', value: this.fmt.transform(c.unrealised, 'signed'), valueClass: c.unrealised >= 0 ? 'pos' : 'neg', barPct: Math.min(100, Math.abs(unrealPct)), barColor: 'var(--green)', graphLabel: `${unrealPct >= 0 ? '+' : ''}${unrealPct}% on invested`, graphLabelClass: 'pos', sub: `Tiger ${this.fmt.transform(t.unrealised, 'signed')} · IBKR ${this.fmt.transform(i.unrealised, 'signed')}` },
-      { label: 'Realised P/L', value: this.fmt.transform(c.realised, 'signed'), valueClass: 'pos', barPct: Math.min(100, Math.abs(realisedPct)), barColor: 'var(--green)', graphLabel: `+${realisedPct}% on invested`, graphLabelClass: 'pos', sub: i.realised === 0 ? 'All from Tiger so far' : `Tiger ${this.fmt.transform(t.realised, 'signed')} · IBKR ${this.fmt.transform(i.realised, 'signed')}` },
+      { label: 'Cash', value: this.fmt.transform(cash, 'usd'), barPct: Math.min(100, Math.abs(cashPct)), barColor: 'var(--teal)', graphLabel: `${cashPct}% of value`, sub: `Tiger ${this.fmt.transform(t.cash, 'usd')} · IBKR ${this.fmt.transform(i.cash, 'usd')}` },
     ];
   }
 

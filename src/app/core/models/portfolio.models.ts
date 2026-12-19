@@ -51,8 +51,27 @@ export interface BrokerSnapshot {
   noteInfo?: string;
 }
 
-export interface ChallengeMeta {
-  groupName: string;
+/**
+ * Profit Dashboard block from the Tiger tab (Group column values, read by
+ * the Apps Script from the sheet's own labels). Individual = Group / 6,
+ * computed in the app. Any field may be missing if its label was not
+ * found; the app then derives the USD rows from the Tiger totals and
+ * hides the SGD rows.
+ */
+export interface ProfitDashboard {
+  investmentUsd?: number;
+  realisedUsd?: number;
+  unrealisedUsd?: number;
+  totalWithProfitUsd?: number;
+  profitPctUsd?: number;
+  expensesUsd?: number;
+  profitAfterExpensesUsd?: number;
+  profitPctAfterExpensesUsd?: number;
+  profitAfterExpensesSgd?: number;
+  profitPctSgd?: number;
+}
+
+export interface ChallengeMeta {  groupName: string;
   title: string;
   period: string;
   target: number;
@@ -72,11 +91,13 @@ export interface PortfolioData {
   challenge: ChallengeMeta;
   snapshotLabel: string;
   asOf: string;
+  /** Profit Dashboard block from the Tiger tab, when the feed carries it. */
+  profitDashboard?: ProfitDashboard;
 }
 
 /** Shape returned by the Apps Script web app (docs/apps-script/Code.gs). */
 export interface PortfolioResponse {
-  tiger: { rows: HoldingRow[]; totals: BrokerTotals };
+  tiger: { rows: HoldingRow[]; totals: BrokerTotals; profitDashboard?: ProfitDashboard };
   ibkr: { rows: HoldingRow[]; totals: BrokerTotals };
   snapshotLabel: string;
   asOf: string;

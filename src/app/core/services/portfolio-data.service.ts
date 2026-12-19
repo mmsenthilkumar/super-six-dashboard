@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Subscription, catchError, interval, of, timeout } from 'rxjs';
-import type { BrokerSnapshot, BrokerTotals, ChallengeMeta, HoldingRow, PortfolioData, PortfolioResponse } from '../models/portfolio.models';
+import type { BrokerSnapshot, BrokerTotals, ChallengeMeta, HoldingRow, PortfolioData, PortfolioResponse, ProfitDashboard } from '../models/portfolio.models';
 
 /**
  * Data URL for live holdings from the Google Sheet (Apps Script web app).
@@ -42,12 +42,14 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * closing prices, no money/seed at all, still 1.0.15. 1.0.16 IBKR
  * holdings grouped by ticker, with expandable transaction lots. 1.0.17
  * broker stock lists start collapsed — tap the Tiger/IBKR icon to open.
+ * 1.0.18 Both tab: VOO/QQQ index charts replaced by the Profit Dashboard
+ * table from the Tiger tab (Group + Individual /6, USD + SGD rows).
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.17';
+export const APP_VERSION = '1.0.18';
 
 export type DataSource = 'loading' | 'live' | 'error';
 
@@ -218,6 +220,24 @@ function snapshotFromResponse(res: PortfolioResponse): PortfolioData {
     challenge,
     snapshotLabel: res.snapshotLabel || '',
     asOf: res.asOf || '',
+    profitDashboard: normaliseProfitDashboard(res.tiger.profitDashboard),
+  };
+}
+
+/**
+ * Profit Dashboard block as sent by the Apps Script. Percent cells may be
+ * stored as fractions (0.2987) or plain numbers (29.87) depending on the
+ * sheet's formatting — normalise fractions to percents for display.
+ */
+function normaliseProfitDashboard(pd?: ProfitDashboard): ProfitDashboard | undefined {
+  if (!pd) return undefined;
+  const pct = (v?: number): number | undefined =>
+    v === undefined ? undefined : (v !== 0 && Math.abs(v) < 1 ? round2(v * 100) : v);
+  return {
+    ...pd,
+    profitPctUsd: pct(pd.profitPctUsd),
+    profitPctAfterExpensesUsd: pct(pd.profitPctAfterExpensesUsd),
+    profitPctSgd: pct(pd.profitPctSgd),
   };
 }
 

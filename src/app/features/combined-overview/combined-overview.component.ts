@@ -1,16 +1,21 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { StatGridComponent, type StatItem } from '../../shared/components/stat-grid/stat-grid.component';
 import { EquityCashSplitComponent } from '../../shared/components/equity-cash-split/equity-cash-split.component';
-import { BenchmarkChartComponent } from '../benchmark-chart/benchmark-chart.component';
-import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { PortfolioFormatPipe } from '../../shared/pipes/portfolio-format.pipe';
 import type { PortfolioData } from '../../core/models/portfolio.models';
 
-/** "Both brokers" panel: combined totals only (no holdings list). */
+export interface ProfitRow {
+  label: string;
+  group: string;
+  individual: string;
+  kind: 'body' | 'pct' | 'green';
+}
+
+/** "Both brokers" panel: combined totals + Profit Dashboard table. */
 @Component({
   selector: 'app-combined-overview',
   standalone: true,
-  imports: [StatGridComponent, EquityCashSplitComponent, BenchmarkChartComponent],
+  imports: [StatGridComponent, EquityCashSplitComponent],
   templateUrl: './combined-overview.component.html',
   styleUrl: './combined-overview.component.scss',
 })
@@ -53,5 +58,56 @@ export class CombinedOverviewComponent {
     const value = t.totalWithProfit + i.totalWithProfit;
     const cashPct = value ? Math.round((cash / value) * 10000) / 100 : 0;
     return { equityPct: Math.round((100 - cashPct) * 100) / 100, cashPct, cash, contributed };
+  }
+
+  /**
+   * Profit Dashboard table (19 Dec 2026, Senthil's ask — replaces the
+   * VOO/QQQ index charts on this tab). Content is the Profit Dashboard
+   * block from the Tiger tab, read live by the Apps Script; Individual is
+   * Group / 6. Until the script is redeployed with the block reader, the
+   * USD rows are derived from the Tiger totals with the sheet's own
+   * formulas (realised shown gross, expenses deducted below) and the SGD
+   * rows are hidden — they need the sheet's USD/SGD rate.
+   */
+  protected get profitRows(): ProfitRow[] {
+    const t = this.data.tiger.totals;
+    const pd = this.data.profitDashboard;
+    const expenses = pd?.expensesUsd ?? t.expenses ?? 0;
+    const investment = pd?.investmentUsd ?? t.contributed;
+    const realised = pd?.realisedUsd ?? t.realised + expenses;
+    const unrealised = pd?.unrealisedUsd ?? t.unrealised;
+    const totalWithProfit = pd?.totalWithProfitUsd ?? investment + realised + unrealised;
+    const afterExpenses = pd?.profitAfterExpensesUsd ?? totalWithProfit - expenses;
+    const pctOf = (v: number): number => (investment ? (v / investment) * 100 : 0);
+    const profitPct = pd?.profitPctUsd ?? pctOf(realised + unrealised);
+    const profitPctAfter = pd?.profitPctAfterExpensesUsd ?? pctOf(realised + unrealised - expenses);
+
+    const money = (v: number): string =>
+      v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pct = (v: number): string => v.toFixed(2);
+    const row = (label: string, value: number, kind: ProfitRow['kind'], isPct = false): ProfitRow => ({
+      label,
+      group: isPct ? pct(value) : money(value),
+      individual: isPct ? pct(value) : money(value / 6),
+      kind,
+    });
+
+    const rows: ProfitRow[] = [
+      row('Investment Amount (USD)', investment, 'body'),
+      row('Realised Profit (USD)', realised, 'body'),
+      row('Un-Realised Profit (USD)', unrealised, 'body'),
+      row('Total With Profit (USD)', totalWithProfit, 'body'),
+      row('Profit % (USD)', profitPct, 'pct', true),
+      row('Total Expenses / Distribution (USD)', expenses, 'green'),
+      row('Profit After Expenses (USD)', afterExpenses, 'green'),
+      row('Profit % After Expenses (USD)', profitPctAfter, 'pct', true),
+    ];
+    if (pd?.profitAfterExpensesSgd !== undefined) {
+      rows.push(row('Profit After Expenses (SGD)', pd.profitAfterExpensesSgd, 'green'));
+      if (pd.profitPctSgd !== undefined) {
+        rows.push(row('Profit % (SGD)', pd.profitPctSgd, 'pct', true));
+      }
+    }
+    return rows;
   }
 }

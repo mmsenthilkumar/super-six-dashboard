@@ -9,9 +9,12 @@
  *   then "Sell Transactions ..." history, then a "TOTAL" row that is
  *   ONLY the sell-transactions total — never use it as the headline total.
  * - Side panel: cash/weights on the first holdings row, cols M/N/O;
- *   profit-dashboard labels in col M with values in col N;
  *   "Total Amount" label in col I, USD value in col K (col J is SGD).
- * Returns JSON: { tiger: { rows, totals }, ibkr: { rows, totals }, snapshotLabel, asOf }
+ * - Profit Dashboard block in the Tiger tab: row labels with the Group
+ *   value in the next column (Individual = Group / 6, done in the app).
+ *   Read by label text, so the block can sit anywhere in the tab.
+ * - IBKR tab col H (index 7) is Transaction Date; sent per row as `date`.
+ * Returns JSON: { tiger: { rows, totals, profitDashboard }, ibkr: { rows, totals }, snapshotLabel, asOf }
  */
 var SHEET_ID = '1aBArvu654WCjovWxIcrjLCfEg07KFt9Z324Xc4jQJys';
 var TIGER_TAB = 'Tiger - US Markets';
@@ -31,7 +34,7 @@ function doGet() {
 
 /**
  * Reads one broker tab. Columns (0-based): 0 Ticker, 1 Price, 2 Shares,
- * 3 Invested, 4 Unrealised, 5 Realised, 6 Weight%.
+ * 3 Invested, 4 Unrealised, 5 Realised, 6 Weight%, 7 Transaction Date.
  * Holdings = rows up to the main totals row (blank ticker, invested > 0).
  * Everything below it is sell-transaction history and is NOT read.
  */
@@ -65,23 +68,27 @@ function readBroker(ss, tabName, isTiger) {
       invested: num(r[3]),
       unrealised: num(r[4]),
       realised: num(r[5]),
-      weight: num(r[6])
+      weight: num(r[6]),
+      date: formatCellDate(r[7])
     });
   }
   if (!totals) totals = sumTotals(rows);
-  var side = readSideTotals(ss, tabName, isTiger);
+  var side = readSideTotals(ss, tabName);
   totals.cash = side.cash; totals.cashPct = side.cashPct; totals.equityPct = side.equityPct;
   totals.contributed = side.contributed;
   totals.expenses = side.expenses || 0;
-  // Total With Profit as the sheet defines it: invested + unrealised + cash
-  // + expenses. Prefer the sheet's own "Total With Profit (USD)" label; if
-  // it is missing, compute it from the live figures — never a typed-in number.
-  totals.totalWithProfit = side.totalWithProfit ||
-    round2(totals.invested + totals.unrealised + side.cash + (side.expenses || 0));
-  return { rows: rows, totals: totals };
+  // Headline total = profit after expenses, as the dashboard has always
+  // shown it: the sheet's own "Profit After Expenses (USD)" when the
+  // Profit Dashboard block is found, else invested + unrealised + cash
+  // (the same figure worked out from the live numbers).
+  totals.totalWithProfit = (side.profit && side.profit.profitAfterExpensesUsd) ||
+    round2(totals.invested + totals.unrealised + side.cash);
+  var result = { rows: rows, totals: totals };
+  if (isTiger && side.profit) result.profitDashboard = side.profit;
+  return result;
 }
 
-function readSideTotals(ss, tabName, isTiger) {
+function readSideTotals(ss, tabName) {
   var values = ss.getSheetByName(tabName).getDataRange().getValues();
   // Cash and weights sit on the first holdings row, cols M/N/O (12/13/14);
   // the M/N/O values there are fractions (0.0489 = 4.89%).
@@ -89,24 +96,64 @@ function readSideTotals(ss, tabName, isTiger) {
     cash: num(values[1][12]),
     cashPct: round2(num(values[1][13]) * 100),
     equityPct: round2(num(values[1][14]) * 100),
-    // Defaults are 0 — the loop below fills contributed/expenses from the
-    // sheet's own labels ("Total Amount" / "Investment Amount (USD)" /
-    // "Total Expenses / Distribution (USD)"). No typed-in amounts here.
+    // Defaults are 0 — the loops below fill contributed/expenses from the
+    // sheet's own labels. No typed-in amounts here.
     contributed: 0,
     expenses: 0,
-    totalWithProfit: 0
+    profit: null
   };
   for (var i = 0; i < values.length; i++) {
-    // Profit-dashboard labels in col M (12), values in col N (13).
-    var labelM = String(values[i][12] || '').trim();
-    if (labelM === 'Total With Profit (USD)') out.totalWithProfit = num(values[i][13]);
-    if (labelM === 'Total Expenses / Distribution (USD)') out.expenses = num(values[i][13]);
-    if (labelM === 'Investment Amount (USD)') out.contributed = num(values[i][13]);
     // "Total Amount" label in col I (8): col J (9) is SGD, col K (10) is USD.
     var labelI = String(values[i][8] || '').trim();
     if (labelI === 'Total Amount') out.contributed = num(values[i][10]);
   }
+  out.profit = readProfitDashboard(values);
+  if (out.profit && out.profit.expensesUsd) out.expenses = out.profit.expensesUsd;
+  if (!out.contributed && out.profit && out.profit.investmentUsd) {
+    out.contributed = out.profit.investmentUsd;
+  }
   return out;
+}
+
+/**
+ * Profit Dashboard block (Tiger tab): find each row by its label text,
+ * wherever the block sits, and take the Group value from the next column.
+ * Returns null when no labels are found.
+ */
+function readProfitDashboard(values) {
+  var wanted = {
+    'Investment Amount (USD)': 'investmentUsd',
+    'Realised Profit (USD)': 'realisedUsd',
+    'Un-Realised Profit (USD)': 'unrealisedUsd',
+    'Unrealised Profit (USD)': 'unrealisedUsd',
+    'Total With Profit (USD)': 'totalWithProfitUsd',
+    'Profit % (USD)': 'profitPctUsd',
+    'Total Expenses / Distribution (USD)': 'expensesUsd',
+    'Profit After Expenses (USD)': 'profitAfterExpensesUsd',
+    'Profit % After Expenses (USD)': 'profitPctAfterExpensesUsd',
+    'Profit After Expenses (SGD)': 'profitAfterExpensesSgd',
+    'Profit % (SGD)': 'profitPctSgd'
+  };
+  var out = {};
+  for (var i = 0; i < values.length; i++) {
+    for (var c = 0; c < values[i].length - 1; c++) {
+      var label = String(values[i][c] || '').trim();
+      var key = wanted[label];
+      if (key && out[key] === undefined && typeof values[i][c + 1] === 'number') {
+        out[key] = round2(values[i][c + 1]);
+      }
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** Transaction Date cell -> "26 Nov 2026"; '' when the cell is not a date. */
+function formatCellDate(v) {
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, 'Asia/Singapore', 'd MMM yyyy');
+  }
+  if (typeof v === 'string' && v.trim() && isNaN(Number(v))) return v.trim();
+  return '';
 }
 
 function snapshotLabel() {

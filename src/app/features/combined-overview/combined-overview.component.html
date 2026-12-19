@@ -3,8 +3,18 @@
   <app-equity-cash-split [equityPct]="split.equityPct" [cashPct]="split.cashPct"
     [cash]="split.cash" [contributed]="split.contributed" />
   <app-stat-grid [stats]="stats" [large]="true" ariaLabel="Combined totals in a single line" />
-  <div class="bench-pair">
-    <app-benchmark-chart benchmark="VOO" />
-    <app-benchmark-chart benchmark="QQQ" />
-  </div>
+  <table class="profit-table" aria-label="Profit Dashboard">
+    <thead>
+      <tr><th>Profit Dashboard</th><th>Group</th><th>Individual (6)</th></tr>
+    </thead>
+    <tbody>
+      @for (row of profitRows; track row.label) {
+        <tr [class]="'pr-' + row.kind">
+          <td>{{ row.label }}</td>
+          <td>{{ row.group }}</td>
+          <td>{{ row.individual }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
 </section>

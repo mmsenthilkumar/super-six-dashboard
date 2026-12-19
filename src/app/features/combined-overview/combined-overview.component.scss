@@ -6,8 +6,9 @@
 app-equity-cash-split{display:block;margin-top:12px}
 /* Profit Dashboard table — styled to the page design: surface2 card,
    uppercase muted header labels like the stat boxes, page tokens only.
-   Key rows highlighted (Senthil, 19 Dec 2026): Total With Profit gold-soft,
-   profit-% rows solid teal, after-expenses rows solid green. */
+   Only the rows Senthil named are highlighted (19 Dec 2026): Total With
+   Profit gold-soft, Profit % (USD)/(SGD) teal-soft, Profit After Expenses
+   (SGD) green-soft. Everything else plain. */
 .profit-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;background:var(--surface2);border:1px solid #cbd6e3;border-radius:8px;overflow:hidden;font-size:.82rem}
 .profit-table th,.profit-table td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 .profit-table th:first-child,.profit-table td:first-child{text-align:left}
@@ -15,23 +16,25 @@ app-equity-cash-split{display:block;margin-top:12px}
 .profit-table tbody td{font-weight:700;color:var(--ink)}
 .profit-table tbody tr:last-child td{border-bottom:none}
 .profit-table tbody tr.pr-total td{background:var(--gold-soft);color:var(--gold);font-weight:800}
-.profit-table tbody tr.pr-pct td{background:var(--teal);color:#fff;font-weight:800}
-.profit-table tbody tr.pr-green td{background:var(--green);color:#fff;font-weight:800}
+.profit-table tbody tr.pr-pct td{background:var(--teal-soft);color:var(--teal);font-weight:800}
+.profit-table tbody tr.pr-green td{background:var(--green-soft);color:var(--green);font-weight:800}
 .member-head{margin-top:14px;font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .member-card{background:var(--surface2);border:1px solid #cbd6e3;border-radius:8px;padding:10px 12px;min-width:0}
 .member-top{display:flex;align-items:center;gap:7px}
 .member-initial{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--gold-soft);color:var(--gold);font-size:.72rem;font-weight:800;flex:none}
 .member-name{font-weight:800;color:var(--ink);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.member-gets{font-size:1.05rem;font-weight:800;color:var(--ink);margin-top:7px;white-space:nowrap}
-.member-sgd{font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap}
-.member-sub{font-size:.68rem;font-weight:700;color:var(--muted);margin-top:5px;white-space:nowrap}
-.member-pct{font-size:.72rem;font-weight:800;margin-top:2px;white-space:nowrap}
-.member-pct.pos{color:var(--green)} .member-pct.neg{color:var(--red)}
+.member-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px}
+.member-lbl{font-size:.56rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);flex:none}
+.member-val{font-size:.72rem;font-weight:700;color:var(--ink);text-align:right}
+.member-val.pos{color:var(--green)} .member-val.neg{color:var(--red)}
+.member-back{border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
+.member-back .member-val{font-size:.85rem;font-weight:800}
 @media (max-width:760px){
   .member-grid{grid-template-columns:repeat(2,1fr);gap:6px}
   .member-card{padding:8px 10px}
-  .member-gets{font-size:.95rem}
+  .member-val{font-size:.66rem}
+  .member-back .member-val{font-size:.78rem}
 }
 @media (max-width:760px){
   app-equity-cash-split{margin-top:10px}

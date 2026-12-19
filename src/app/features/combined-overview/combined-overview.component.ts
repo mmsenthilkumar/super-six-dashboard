@@ -14,15 +14,15 @@ export interface ProfitRow {
 export interface MemberCard {
   name: string;
   initial: string;
-  invested: string;
-  getsUsd: string;
-  getsSgd?: string;
+  contributed: string;
+  profit: string;
   profitPct: string;
+  getsBack: string;
   profitClass: 'pos' | 'neg';
 }
 
 /** The six Super Six members, in Senthil's order (19 Dec 2026). Equal shares. */
-const MEMBER_NAMES = ['Senthil M', 'Harshini', 'Raj', 'Venkatesh', 'Kousik', 'Prasanna'];
+const MEMBER_NAMES = ['Senthil Mondae', 'Harshini', 'Raj Kumar', 'Venkatesh', 'Kousik', 'Prasanna'];
 
 /** "Both brokers" panel: combined totals + Profit Dashboard table. */
 @Component({
@@ -112,8 +112,8 @@ export class CombinedOverviewComponent {
       row('Total With Profit (USD)', totalWithProfit, 'total'),
       row('Profit % (USD)', profitPct, 'pct', true),
       row('Total Expenses / Distribution (USD)', expenses, 'body'),
-      row('Profit After Expenses (USD)', afterExpenses, 'green'),
-      row('Profit % After Expenses (USD)', profitPctAfter, 'pct', true),
+      row('Profit After Expenses (USD)', afterExpenses, 'body'),
+      row('Profit % After Expenses (USD)', profitPctAfter, 'body', true),
     ];
     if (pd?.profitAfterExpensesSgd !== undefined) {
       rows.push(row('Profit After Expenses (SGD)', pd.profitAfterExpensesSgd, 'green'));
@@ -148,18 +148,25 @@ export class CombinedOverviewComponent {
     const investedEach = investment / 6;
     const getsUsdEach = afterExpenses / 6;
     const getsSgdEach = pd?.profitAfterExpensesSgd !== undefined ? pd.profitAfterExpensesSgd / 6 : undefined;
-    // SGD contributed per member, from the sheet's own SGD profit % base.
-    const contributedSgdEach = pd?.profitAfterExpensesSgd !== undefined && pd.profitPctSgd !== undefined
-      ? pd.profitAfterExpensesSgd / (1 + pd.profitPctSgd / 100) / 6
+    // SGD contributed per member: sheet data only (Profit Dashboard
+    // "Investment Amount (SGD)" row if present, else the sheet's
+    // "Total Amount" SGD column). No hardcoding, no derivation.
+    const contributedSgdGroup = pd?.investmentSgd ?? t.contributedSgd;
+    const contributedSgdEach = contributedSgdGroup ? contributedSgdGroup / 6 : undefined;
+
+    const signed = (v: number): string => (v >= 0 ? '+' : '−') + money(Math.abs(v));
+    const profitUsdEach = getsUsdEach - investedEach;
+    const profitSgdEach = getsSgdEach !== undefined && contributedSgdEach !== undefined
+      ? getsSgdEach - contributedSgdEach
       : undefined;
 
     return MEMBER_NAMES.map((name) => ({
       name,
       initial: name.charAt(0),
-      invested: '$' + money(investedEach) + (contributedSgdEach !== undefined ? ' · S$' + money(contributedSgdEach) : ''),
-      getsUsd: '$' + money(getsUsdEach),
-      getsSgd: getsSgdEach !== undefined ? 'S$' + money(getsSgdEach) : undefined,
+      contributed: money(investedEach) + ' USD' + (contributedSgdEach !== undefined ? ' · ' + money(contributedSgdEach) + ' SGD' : ''),
+      profit: signed(profitUsdEach) + ' USD' + (profitSgdEach !== undefined ? ' · ' + signed(profitSgdEach) + ' SGD' : ''),
       profitPct: pct(pctAfter) + ' USD' + (pd?.profitPctSgd !== undefined ? ' · ' + pct(pd.profitPctSgd) + ' SGD' : ''),
+      getsBack: money(getsUsdEach) + ' USD' + (getsSgdEach !== undefined ? ' · ' + money(getsSgdEach) + ' SGD' : ''),
       profitClass: pctAfter >= 0 ? 'pos' : 'neg',
     }));
   }

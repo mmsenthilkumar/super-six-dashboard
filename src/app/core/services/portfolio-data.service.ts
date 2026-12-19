@@ -52,14 +52,19 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.20 Profit Dashboard key rows highlighted: Total With Profit gold,
  * profit-% rows solid teal, after-expenses rows solid green; per-member
  * share summary under the table (gets back USD/SGD + profit/loss %).
- * 1.0.21 Per-member cards by name (Senthil M, Harshini, Raj, Venkatesh,
+ * 1.0.21 Per-member cards by name (Senthil Mondae, Harshini, Raj Kumar, Venkatesh,
  * Kousik, Prasanna — equal shares) replacing the summary boxes.
+ * 1.0.22 Table highlights softened; only Total With Profit, Profit %
+ * (USD)/(SGD) and Profit After Expenses (SGD) highlighted, rest plain;
+ * member cards Contributed -> Profit -> Profit % -> Gets back, USD/SGD
+ * on every row; SGD contributed from sheet data only (Code.gs reads the
+ * "Total Amount" SGD column / "Investment Amount (SGD)" label).
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.21';
+export const APP_VERSION = '1.0.22';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

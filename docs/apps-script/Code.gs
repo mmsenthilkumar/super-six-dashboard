@@ -76,6 +76,7 @@ function readBroker(ss, tabName, isTiger) {
   var side = readSideTotals(ss, tabName);
   totals.cash = side.cash; totals.cashPct = side.cashPct; totals.equityPct = side.equityPct;
   totals.contributed = side.contributed;
+  totals.contributedSgd = side.contributedSgd;
   totals.expenses = side.expenses || 0;
   // Headline total = profit after expenses, as the dashboard has always
   // shown it: the sheet's own "Profit After Expenses (USD)" when the
@@ -99,13 +100,17 @@ function readSideTotals(ss, tabName) {
     // Defaults are 0 — the loops below fill contributed/expenses from the
     // sheet's own labels. No typed-in amounts here.
     contributed: 0,
+    contributedSgd: 0,
     expenses: 0,
     profit: null
   };
   for (var i = 0; i < values.length; i++) {
     // "Total Amount" label in col I (8): col J (9) is SGD, col K (10) is USD.
     var labelI = String(values[i][8] || '').trim();
-    if (labelI === 'Total Amount') out.contributed = num(values[i][10]);
+    if (labelI === 'Total Amount') {
+      out.contributed = num(values[i][10]);
+      out.contributedSgd = num(values[i][9]);
+    }
   }
   out.profit = readProfitDashboard(values);
   if (out.profit && out.profit.expensesUsd) out.expenses = out.profit.expensesUsd;
@@ -123,6 +128,7 @@ function readSideTotals(ss, tabName) {
 function readProfitDashboard(values) {
   var wanted = {
     'Investment Amount (USD)': 'investmentUsd',
+    'Investment Amount (SGD)': 'investmentSgd',
     'Realised Profit (USD)': 'realisedUsd',
     'Un-Realised Profit (USD)': 'unrealisedUsd',
     'Unrealised Profit (USD)': 'unrealisedUsd',

@@ -28,6 +28,8 @@ export interface BrokerTotals {
   equityPct: number;
   /** Tiger: total contributed $100,782.50. IBKR: total amount $13,916.16. */
   contributed: number;
+  /** Sheet "Total Amount" SGD column (col J), when the feed carries it. */
+  contributedSgd?: number;
   contributedLabel: string;
   expenses?: number;
   profitPct?: number;
@@ -60,6 +62,7 @@ export interface BrokerSnapshot {
  */
 export interface ProfitDashboard {
   investmentUsd?: number;
+  investmentSgd?: number;
   realisedUsd?: number;
   unrealisedUsd?: number;
   totalWithProfitUsd?: number;

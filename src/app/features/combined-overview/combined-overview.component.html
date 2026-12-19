@@ -13,7 +13,7 @@
   <div class="member-grid">
     @for (m of memberCards; track m.name) {
       <div class="member-card">
-        <div class="member-top"><span class="member-initial">{{ m.initial }}</span><span class="member-name">{{ m.name }}</span></div>
+        <div class="member-top">@if (m.photo) { <img class="member-photo" [src]="m.photo" [alt]="m.name" /> } @else { <span class="member-initial">{{ m.initial }}</span> }<span class="member-name">{{ m.name }}</span></div>
         <div class="member-row"><span class="member-lbl">Contributed</span><span class="member-val">{{ m.contributed }}</span></div>
         <div class="member-row"><span class="member-lbl">Profit</span><span class="member-val" [class]="m.profitClass">{{ m.profit }}</span></div>
         <div class="member-row"><span class="member-lbl">Profit %</span><span class="member-val" [class]="m.profitClass">{{ m.profitPct }}</span></div>

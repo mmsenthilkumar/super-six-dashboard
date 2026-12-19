@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { StatGridComponent, type StatItem } from '../../shared/components/stat-grid/stat-grid.component';
 import { EquityCashSplitComponent } from '../../shared/components/equity-cash-split/equity-cash-split.component';
 import { PortfolioFormatPipe } from '../../shared/pipes/portfolio-format.pipe';
+import { MEMBER_PHOTOS } from '../../shared/member-photos';
 import type { PortfolioData } from '../../core/models/portfolio.models';
 
 export interface ProfitRow {
@@ -14,6 +15,7 @@ export interface ProfitRow {
 export interface MemberCard {
   name: string;
   initial: string;
+  photo?: string;
   contributed: string;
   profit: string;
   profitPct: string;
@@ -245,6 +247,7 @@ export class CombinedOverviewComponent {
     return MEMBER_NAMES.map((name) => ({
       name,
       initial: name.charAt(0),
+      photo: MEMBER_PHOTOS[name],
       contributed: money(inSgd ? contributedSgdEach! : contributedUsdEach) + ' ' + (inSgd ? 'SGD' : 'USD'),
       profit: signed(inSgd ? profitSgdEach! : profitUsdEach) + ' ' + (inSgd ? 'SGD' : 'USD'),
       profitPct: pct(inSgd && profitPctSgd !== undefined ? profitPctSgd : profitPctUsd),

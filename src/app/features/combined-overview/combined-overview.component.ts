@@ -110,7 +110,7 @@ export class CombinedOverviewComponent {
 
     const money = (v: number): string =>
       v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const pct = (v: number): string => v.toFixed(2);
+    const pct = (v: number): string => v.toFixed(2) + '%';
     const row = (label: string, value: number, kind: ProfitRow['kind'], isPct = false): ProfitRow => ({
       label,
       group: isPct ? pct(value) : money(value),

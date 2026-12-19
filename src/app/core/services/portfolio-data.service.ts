@@ -69,12 +69,13 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * 1.0.24 Member cards combine Tiger + IBKR (contributed/gets back both
  * brokers; IBKR SGD at the sheet's implied rate).
  * 1.0.25 Profit Dashboard table also combines Tiger + IBKR.
+ * 1.0.26 % symbol on the table's profit-% values.
  * The update check itself still compares the main-*.js
  * hash — that is automatic and cannot be forgotten; the version number
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.25';
+export const APP_VERSION = '1.0.26';
 
 export type DataSource = 'loading' | 'live' | 'error';
 

@@ -47,8 +47,11 @@ app-equity-cash-split{display:block;margin-top:12px}
   app-equity-cash-split{margin-top:10px}
   .combined-block{padding:9px 11px 10px}
   .combined-sub{font-size:.68rem}
-  .profit-table{font-size:.72rem;margin-top:10px}
-  .profit-table th,.profit-table td{padding:5px 7px}
+  .profit-table{font-size:.72rem;margin-top:10px;table-layout:fixed}
+  .profit-table th,.profit-table td{padding:5px 6px}
+  .profit-table th:first-child,.profit-table td:first-child{width:44%;white-space:normal}
+  .profit-table th:nth-child(2),.profit-table td:nth-child(2){width:28%}
+  .profit-table th:nth-child(3),.profit-table td:nth-child(3){width:28%}
 }
 
 .member-photo{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}

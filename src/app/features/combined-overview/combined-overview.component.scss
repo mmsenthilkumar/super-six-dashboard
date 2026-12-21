@@ -52,6 +52,14 @@ app-equity-cash-split{display:block;margin-top:12px}
   .profit-table th:first-child,.profit-table td:first-child{width:44%;white-space:normal}
   .profit-table th:nth-child(2),.profit-table td:nth-child(2){width:28%}
   .profit-table th:nth-child(3),.profit-table td:nth-child(3){width:28%}
+  /* Global mobile table-to-card rules hide tbody cells; the Profit
+     Dashboard stays a real table so Group/Individual numbers show. */
+  .profit-table{display:table}
+  .profit-table thead{display:table-header-group}
+  .profit-table tbody{display:table-row-group}
+  .profit-table tr{display:table-row}
+  .profit-table tbody td{display:table-cell}
+  .profit-table tbody td:first-child{display:table-cell;padding:5px 6px;white-space:normal}
 }
 
 .member-photo{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}

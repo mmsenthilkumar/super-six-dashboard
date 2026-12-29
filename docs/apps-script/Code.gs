@@ -81,11 +81,11 @@ function readBroker(ss, tabName, isTiger) {
       realised: num(r[5]),
       weight: num(r[6]),
       date: formatCellDate(r[7]),
-      transaction: String(r[15] || 'Buy').trim()
+      transaction: String(r[8] || 'Buy').trim()
     });
   }
   if (!totals) totals = sumTotals(rows);
-  var side = readSideTotals(ss, tabName);
+  var side = readSideTotals(ss, tabName, isTiger);
   totals.cash = side.cash; totals.cashPct = side.cashPct; totals.equityPct = side.equityPct;
   totals.contributed = side.contributed;
   totals.contributedSgd = side.contributedSgd;
@@ -101,14 +101,17 @@ function readBroker(ss, tabName, isTiger) {
   return result;
 }
 
-function readSideTotals(ss, tabName) {
+function readSideTotals(ss, tabName, isTiger) {
   var values = ss.getSheetByName(tabName).getDataRange().getValues();
-  // Cash and weights sit on the first holdings row, cols M/N/O (12/13/14);
-  // the M/N/O values there are fractions (0.0489 = 4.89%).
+  // Cash and weights sit on the first holdings row. Tiger: cols M/N/O
+  // (12/13/14). IBKR: N/O/P (13/14/15) — Transaction column inserted at I
+  // (29 Dec 2026) shifted the side panel one column right. Values are
+  // fractions (0.0489 = 4.89%).
+  var shift = isTiger ? 0 : 1;
   var out = {
-    cash: num(values[1][12]),
-    cashPct: round2(num(values[1][13]) * 100),
-    equityPct: round2(num(values[1][14]) * 100),
+    cash: num(values[1][12 + shift]),
+    cashPct: round2(num(values[1][13 + shift]) * 100),
+    equityPct: round2(num(values[1][14 + shift]) * 100),
     // Defaults are 0 — the loops below fill contributed/expenses from the
     // sheet's own labels. No typed-in amounts here.
     contributed: 0,
@@ -117,11 +120,12 @@ function readSideTotals(ss, tabName) {
     profit: null
   };
   for (var i = 0; i < values.length; i++) {
-    // "Total Amount" label in col I (8): col J (9) is SGD, col K (10) is USD.
-    var labelI = String(values[i][8] || '').trim();
+    // "Total Amount" label: Tiger col I (8), SGD J (9), USD K (10).
+    // IBKR one column right after the Transaction insert: J/K/L (9/10/11).
+    var labelI = String(values[i][8 + shift] || '').trim();
     if (labelI === 'Total Amount') {
-      out.contributed = num(values[i][10]);
-      out.contributedSgd = num(values[i][9]);
+      out.contributed = num(values[i][10 + shift]);
+      out.contributedSgd = num(values[i][9 + shift]);
     }
   }
   out.profit = readProfitDashboard(values);

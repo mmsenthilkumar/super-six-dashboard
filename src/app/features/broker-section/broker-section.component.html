@@ -58,7 +58,8 @@
                         @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
                         <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
                         <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
-                        <span [class.pos]="lot.unrealised > 0" [class.neg]="lot.unrealised < 0"> · {{ lot.unrealised | portfolioFormat:'signed2' }}</span>
+                        @if (lot.realised) { <span [class.pos]="lot.realised > 0" [class.neg]="lot.realised < 0"> · realised {{ lot.realised | portfolioFormat:'signed2' }}</span> }
+                        @else { <span [class.pos]="lot.unrealised > 0" [class.neg]="lot.unrealised < 0"> · {{ lot.unrealised | portfolioFormat:'signed2' }}</span> }
                       </div>
                     }
                   </td>

@@ -73,23 +73,51 @@
         <button type="button" class="closed-toggle" [attr.aria-expanded]="showClosed"
           (click)="showClosed = !showClosed">{{ showClosed ? '−' : '+' }} Closed positions ({{ snapshot.closedRows.length }})</button>
         @if (showClosed) {
-          <div class="closed-list">
-            @for (row of snapshot.closedRows; track row.ticker) {
-              <div class="closed-row">
-                <span class="tk">{{ row.ticker }}</span>
-                <span class="closed-badge">Closed</span>
-                <span [class.pos]="row.realised > 0" [class.neg]="row.realised < 0">Realised {{ row.realised | portfolioFormat:'signed2' }}</span>
-                @for (lot of row.transactions ?? []; track $index) {
-                  <div class="tx-line">
-                    <span class="tx-date">{{ lot.transaction || 'Buy' }}</span>
-                    @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
-                    <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
-                    <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
-                    @if (lot.realised) { <span [class.pos]="lot.realised > 0" [class.neg]="lot.realised < 0"> · realised {{ lot.realised | portfolioFormat:'signed2' }}</span> }
-                  </div>
+          <div class="table-wrap">
+            <table [attr.aria-label]="snapshot.name + ' closed positions'">
+              <thead><tr><th>Ticker</th><th>Price (USD)</th><th>Shares</th><th>Invested (USD)</th><th>Realised (USD)</th><th></th></tr></thead>
+              <tbody>
+                @for (row of snapshot.closedRows; track row.ticker) {
+                  <tr class="zero">
+                    <td>
+                      <span class="tk-row">
+                        @if ((row.transactions ?? []).length) {
+                          <button type="button" class="tx-toggle" [attr.aria-expanded]="isTxOpen(row.ticker)"
+                            [attr.aria-label]="(isTxOpen(row.ticker) ? 'Hide' : 'Show') + ' transactions for ' + row.ticker"
+                            (click)="toggleTx(row.ticker)">{{ isTxOpen(row.ticker) ? '−' : '+' }}</button>
+                        }
+                        <span class="tk">{{ row.ticker }}</span>
+                      </span> <span class="closed-badge">Closed</span>
+                      <span class="tk-sub">{{ row.price | portfolioFormat:'price' }} · 0 shares@if ((row.transactions ?? []).length) { · {{ (row.transactions ?? []).length }} transactions }</span>
+                    </td>
+                    <td>{{ row.price | portfolioFormat:'price' }}</td>
+                    <td>0</td>
+                    <td>{{ row.invested | portfolioFormat:'usd2' }}</td>
+                    <td [class.pos]="row.realised > 0" [class.neg]="row.realised < 0">{{ row.realised | portfolioFormat:'signed2' }}</td>
+                    <td></td>
+                    <td class="m-cell">
+                      <span class="m-main" [class.pos]="row.realised > 0" [class.neg]="row.realised < 0">{{ row.realised | portfolioFormat:'signed' }}</span>
+                      <span class="m-sub">realised</span>
+                    </td>
+                  </tr>
+                  @if (isTxOpen(row.ticker) && (row.transactions ?? []).length) {
+                    <tr class="tx-detail">
+                      <td colspan="7">
+                        @for (lot of row.transactions ?? []; track $index) {
+                          <div class="tx-line">
+                            <span class="tx-date">{{ lot.transaction || 'Buy' }}</span>
+                            @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
+                            <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
+                            <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
+                            @if (lot.realised) { <span [class.pos]="lot.realised > 0" [class.neg]="lot.realised < 0"> · realised {{ lot.realised | portfolioFormat:'signed2' }}</span> }
+                          </div>
+                        }
+                      </td>
+                    </tr>
+                  }
                 }
-              </div>
-            }
+              </tbody>
+            </table>
           </div>
         }
       }

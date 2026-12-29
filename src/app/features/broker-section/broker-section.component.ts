@@ -24,6 +24,7 @@ export class BrokerSectionComponent {
   @Input({ required: true }) snapshot!: BrokerSnapshot;
   protected dataSvc = inject(PortfolioDataService);
   protected showHoldings = false;
+  protected showClosed = false;
   protected chips: string[] = [];
   protected sort: SortKey = 'ticker';
   /** Tickers whose transaction lots are expanded (IBKR rows with >1 lot). */

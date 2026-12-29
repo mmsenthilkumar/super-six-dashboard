@@ -91,7 +91,7 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.45';
+export const APP_VERSION = '1.0.46';
 
 export type DataSource = 'loading' | 'live' | 'error';
 
@@ -190,6 +190,7 @@ function buildSnapshot(
     tag,
     info,
     rows: open,
+    closedRows: rows.filter((r) => r.shares === 0),
     totals,
     heldCount: open.length,
     closedCount: allRows.filter((r) => r.shares === 0).length,
@@ -207,7 +208,7 @@ function buildSnapshot(
 }
 
 function snapshotFromResponse(res: PortfolioResponse): PortfolioData {
-  const tigerRows = res.tiger.rows;
+  const tigerRows = groupRowsByTicker(res.tiger.rows);
   // IBKR lists one row per purchase — group lots of the same ticker into
   // a single row (totals summed, lots kept in `transactions`).
   const ibkrRows = groupRowsByTicker(res.ibkr.rows);

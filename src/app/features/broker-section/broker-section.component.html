@@ -69,6 +69,30 @@
         </table>
         @if (!visibleRows.length) { <div class="empty-msg">No tickers match that search.</div> }
       </div>
+      @if (snapshot.closedRows.length) {
+        <button type="button" class="closed-toggle" [attr.aria-expanded]="showClosed"
+          (click)="showClosed = !showClosed">{{ showClosed ? '−' : '+' }} Closed positions ({{ snapshot.closedRows.length }})</button>
+        @if (showClosed) {
+          <div class="closed-list">
+            @for (row of snapshot.closedRows; track row.ticker) {
+              <div class="closed-row">
+                <span class="tk">{{ row.ticker }}</span>
+                <span class="closed-badge">Closed</span>
+                <span [class.pos]="row.realised > 0" [class.neg]="row.realised < 0">Realised {{ row.realised | portfolioFormat:'signed2' }}</span>
+                @for (lot of row.transactions ?? []; track $index) {
+                  <div class="tx-line">
+                    <span class="tx-date">{{ lot.transaction || 'Buy' }}</span>
+                    @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
+                    <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
+                    <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
+                    @if (lot.realised) { <span [class.pos]="lot.realised > 0" [class.neg]="lot.realised < 0"> · realised {{ lot.realised | portfolioFormat:'signed2' }}</span> }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
     </div>
   }
 

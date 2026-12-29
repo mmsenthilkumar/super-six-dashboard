@@ -69,3 +69,8 @@ tbody tr.tx-detail td{white-space:normal;text-align:left;font-weight:600;font-si
   tbody tr.tx-detail { display: block; border: 1px solid var(--line); border-radius: 7px; margin-bottom: 3px; padding: 4px 8px; background: var(--surface2); min-height: 0; }
   tbody tr.tx-detail td:first-child { display: block; padding: 2px 0 2px 24px; white-space: normal; }
 }
+
+.closed-toggle{display:block;margin:10px 0 4px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);font-weight:800;cursor:pointer}
+.closed-list{padding:6px 12px 10px}
+.closed-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.closed-row .tk{font-weight:800}

@@ -103,11 +103,11 @@ function readBroker(ss, tabName, isTiger) {
 
 function readSideTotals(ss, tabName, isTiger) {
   var values = ss.getSheetByName(tabName).getDataRange().getValues();
-  // Cash and weights sit on the first holdings row. Tiger: cols M/N/O
-  // (12/13/14). IBKR: N/O/P (13/14/15) — Transaction column inserted at I
-  // (29 Dec 2026) shifted the side panel one column right. Values are
-  // fractions (0.0489 = 4.89%).
-  var shift = isTiger ? 0 : 1;
+  // Cash and weights sit on the first holdings row. IBKR: N/O/P (13/14/15)
+  // — Transaction inserted at I (29 Dec 2026) shifted side panel +1.
+  // Tiger: O/P/Q (14/15/16) — Date + Transaction inserted at H/I shifted
+  // side panel +2. Values are fractions (0.0489 = 4.89%).
+  var shift = 2; // both tabs aligned 29 Dec 2026
   var out = {
     cash: num(values[1][12 + shift]),
     cashPct: round2(num(values[1][13 + shift]) * 100),
@@ -120,8 +120,8 @@ function readSideTotals(ss, tabName, isTiger) {
     profit: null
   };
   for (var i = 0; i < values.length; i++) {
-    // "Total Amount" label: Tiger col I (8), SGD J (9), USD K (10).
-    // IBKR one column right after the Transaction insert: J/K/L (9/10/11).
+    // "Total Amount" label: IBKR J/K/L (9/10/11), Tiger K/L/M (10/11/12)
+    // after the Date/Transaction inserts.
     var labelI = String(values[i][8 + shift] || '').trim();
     if (labelI === 'Total Amount') {
       out.contributed = num(values[i][10 + shift]);

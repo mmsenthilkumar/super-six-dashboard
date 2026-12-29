@@ -45,6 +45,8 @@ export interface BrokerSnapshot {
   tag: string;
   info: string;
   rows: HoldingRow[];
+  /** Closed (0-share) positions, kept for the Closed positions section. */
+  closedRows: HoldingRow[];
   totals: BrokerTotals;
   heldCount: number;
   closedCount: number;

@@ -91,7 +91,7 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.44';
+export const APP_VERSION = '1.0.45';
 
 export type DataSource = 'loading' | 'live' | 'error';
 
@@ -134,10 +134,11 @@ function groupRowsByTicker(rows: HoldingRow[]): HoldingRow[] {
   const byTicker = new Map<string, HoldingRow>();
   for (const r of rows) {
     const g = byTicker.get(r.ticker);
+    const sign = /^sell$/i.test(r.transaction ?? '') ? -1 : 1;
     if (!g) {
-      byTicker.set(r.ticker, { ...r, transactions: [{ ...r }] });
+      byTicker.set(r.ticker, { ...r, shares: sign * r.shares, transactions: [{ ...r }] });
     } else {
-      g.shares += r.shares;
+      g.shares += sign * r.shares;
       g.invested = round2(g.invested + r.invested);
       g.unrealised = round2(g.unrealised + r.unrealised);
       g.realised = round2(g.realised + r.realised);

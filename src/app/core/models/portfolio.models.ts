@@ -12,6 +12,8 @@ export interface HoldingRow {
   weight: number;
   /** Transaction date (IBKR Transaction Date column, col H) — present only when the deployed Apps Script sends it. */
   date?: string;
+  /** 'Buy' | 'Sell' (sheet col P) — absent means Buy (older rows / Tiger). */
+  transaction?: string;
   /** Individual purchase lots, when several sheet rows share this ticker (IBKR only). The row itself carries the summed totals. */
   transactions?: HoldingRow[];
 }

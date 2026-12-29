@@ -37,7 +37,7 @@
                     }
                     <span class="tk">{{ row.ticker }}</span>
                   </span>@if (row.shares === 0) { <span class="closed-badge">Closed</span> }
-                  <span class="tk-sub">{{ row.price | portfolioFormat:'price' }} · {{ row.shares }} shares@if (txLots(row).length) { · {{ txLots(row).length }} buys }</span>
+                  <span class="tk-sub">{{ row.price | portfolioFormat:'price' }} · {{ row.shares }} shares@if (txLots(row).length) { · {{ txLots(row).length }} transactions }</span>
                 </td>
                 <td>{{ row.price | portfolioFormat:'price' }}</td>
                 <td>{{ row.shares }}</td>
@@ -54,6 +54,7 @@
                   <td colspan="7">
                     @for (lot of txLots(row); track $index) {
                       <div class="tx-line">
+                        <span class="tx-date">{{ lot.transaction || 'Buy' }}</span>
                         @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
                         <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
                         <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>

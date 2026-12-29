@@ -80,7 +80,8 @@ function readBroker(ss, tabName, isTiger) {
       unrealised: num(r[4]),
       realised: num(r[5]),
       weight: num(r[6]),
-      date: formatCellDate(r[7])
+      date: formatCellDate(r[7]),
+      transaction: String(r[15] || 'Buy').trim()
     });
   }
   if (!totals) totals = sumTotals(rows);

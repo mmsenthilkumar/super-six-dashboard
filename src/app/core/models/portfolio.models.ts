@@ -14,6 +14,8 @@ export interface HoldingRow {
   date?: string;
   /** 'Buy' | 'Sell' (sheet col P) — absent means Buy (older rows / Tiger). */
   transaction?: string;
+  /** Sell date (sheet col J) for round-trip Closed rows; date = buy date. */
+  sellDate?: string;
   /** Individual purchase lots, when several sheet rows share this ticker (IBKR only). The row itself carries the summed totals. */
   transactions?: HoldingRow[];
 }

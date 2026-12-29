@@ -86,7 +86,10 @@ function readBroker(ss, tabName, isTiger) {
       realised: num(r[5]),
       weight: num(r[6]),
       date: formatCellDate(r[7]),
-      transaction: String(r[8] || 'Buy').trim()
+      // Sell-section rows are completed round trips (buy+sell in one row):
+      // sent as 'Closed' so the app shows history without netting shares.
+      transaction: inSellSection ? 'Closed' : String(r[8] || 'Buy').trim(),
+      sellDate: formatCellDate(r[9])
     });
   }
   if (!totals) totals = sumTotals(rows);

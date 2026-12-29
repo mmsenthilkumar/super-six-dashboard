@@ -54,8 +54,9 @@
                   <td colspan="7">
                     @for (lot of txLots(row); track $index) {
                       <div class="tx-line">
-                        <span class="tx-date">{{ lot.transaction || 'Buy' }}</span>
+                        <span class="tx-date">{{ lot.transaction === 'Closed' ? 'Sell' : (lot.transaction || 'Buy') }}</span>
                         @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
+                        @if (lot.sellDate) { <span class="tx-date">→ {{ lot.sellDate }}</span> }
                         <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
                         <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
                         @if (lot.realised) { <span [class.pos]="lot.realised > 0" [class.neg]="lot.realised < 0"> · realised {{ lot.realised | portfolioFormat:'signed2' }}</span> }
@@ -106,8 +107,9 @@
                       <td colspan="7">
                         @for (lot of row.transactions ?? []; track $index) {
                           <div class="tx-line">
-                            <span class="tx-date">{{ lot.transaction || 'Buy' }}</span>
+                            <span class="tx-date">{{ lot.transaction === 'Closed' ? 'Sell' : (lot.transaction || 'Buy') }}</span>
                             @if (lot.date) { <span class="tx-date">{{ lot.date }}</span> }
+                            @if (lot.sellDate) { <span class="tx-date">→ {{ lot.sellDate }}</span> }
                             <span>{{ lot.shares }} shares @ {{ lot.price | portfolioFormat:'price' }}</span>
                             <span> · {{ lot.invested | portfolioFormat:'usd2' }} invested</span>
                             @if (lot.realised) { <span [class.pos]="lot.realised > 0" [class.neg]="lot.realised < 0"> · realised {{ lot.realised | portfolioFormat:'signed2' }}</span> }

@@ -91,7 +91,7 @@ export const AUTO_REFRESH_MS = 15 * 60 * 1000;
  * is for humans to track. (The page itself stays "Super Six"; S6D is
  * the Android app's name.)
  */
-export const APP_VERSION = '1.0.48';
+export const APP_VERSION = '1.0.49';
 
 export type DataSource = 'loading' | 'live' | 'error';
 
@@ -134,15 +134,25 @@ function groupRowsByTicker(rows: HoldingRow[]): HoldingRow[] {
   const byTicker = new Map<string, HoldingRow>();
   for (const r of rows) {
     const g = byTicker.get(r.ticker);
+    const closed = /^closed$/i.test(r.transaction ?? '');
     const sign = /^sell$/i.test(r.transaction ?? '') ? -1 : 1;
     if (!g) {
-      byTicker.set(r.ticker, { ...r, shares: sign * r.shares, transactions: [{ ...r }] });
+      byTicker.set(r.ticker, {
+        ...r,
+        shares: closed ? 0 : sign * r.shares,
+        invested: closed ? 0 : r.invested,
+        unrealised: closed ? 0 : r.unrealised,
+        weight: closed ? 0 : r.weight,
+        transactions: [{ ...r }],
+      });
     } else {
-      g.shares += sign * r.shares;
-      g.invested = round2(g.invested + r.invested);
-      g.unrealised = round2(g.unrealised + r.unrealised);
+      if (!closed) {
+        g.shares += sign * r.shares;
+        g.invested = round2(g.invested + r.invested);
+        g.unrealised = round2(g.unrealised + r.unrealised);
+        g.weight += r.weight;
+      }
       g.realised = round2(g.realised + r.realised);
-      g.weight += r.weight;
       (g.transactions ?? []).push({ ...r });
     }
   }

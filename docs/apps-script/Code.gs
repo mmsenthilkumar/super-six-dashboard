@@ -54,20 +54,25 @@ function readBroker(ss, tabName, isTiger) {
   var values = sheet.getDataRange().getValues();
   var rows = [];
   var totals = null;
+  var inSellSection = false;
   for (var i = 1; i < values.length; i++) {
     var r = values[i];
     var ticker = String(r[0] || '').trim();
     // Main totals row: blank ticker, invested/unrealised/realised in D/E/F.
-    // Capture it and stop — below it is only sell-transaction history.
-    if (!ticker && num(r[3]) > 0) {
+    if (!totals && !ticker && num(r[3]) > 0) {
       totals = {
         invested: num(r[3]), unrealised: num(r[4]), realised: num(r[5]),
         totalWithProfit: 0, cash: 0, cashPct: 0, equityPct: 0, contributed: 0,
         contributedLabel: isTiger ? 'Total contributed' : 'Total amount'
       };
-      break;
+      continue;
     }
     if (!ticker) continue;
+    // Sell Transactions section (below totals): Sell rows there are real
+    // transactions and are read; old history rows without Sell are not.
+    if (/^sell transactions/i.test(ticker)) { inSellSection = true; continue; }
+    if (totals && !inSellSection) continue;
+    if (inSellSection && !/^sell$/i.test(String(r[8] || '').trim())) continue;
     // Section headers, never holdings.
     if (/transactions/i.test(ticker)) continue;
     if (/US Markets$/.test(ticker)) continue;
